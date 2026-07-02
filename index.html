@@ -747,6 +747,7 @@
 </head>
 <body>
     <div class="container">
+        <!-- ===== 标题 ===== -->
         <div class="header">
             <h1>
                 ⚡ 神兽刷新终端
@@ -772,6 +773,7 @@
             </div>
         </div>
 
+        <!-- ===== 主输入区 ===== -->
         <div class="main-input" id="mainInput">
             <div class="group" style="flex: 0 0 auto;">
                 <label>📅 模式</label>
@@ -798,12 +800,13 @@
             <div class="group" style="flex: 1 1 120px;">
                 <label>⏳ 距下次刷新 (秒)</label>
                 <input type="number" id="mainSeconds" placeholder="秒数">
-                <span class="hint">1秒 = 游戏内1分钟</span>
+                <span class="hint">现实秒数（1.2倍游戏分钟）</span>
             </div>
 
             <button class="btn" id="mainBtn">▶ 推 算</button>
         </div>
 
+        <!-- ===== 标签页 ===== -->
         <div class="tabs">
             <button class="tab-btn active" data-tab="tab-pokemon">📅 神兽</button>
             <button class="tab-btn" data-tab="tab-mega">⚡ Mega</button>
@@ -841,7 +844,7 @@
             return '夜晚';
         }
 
-        // ★★★ 修正：正确计算小时和分钟 ★★★
+        // ★★★ 修正：24小时制正确显示 ★★★
         function formatMinutes(minutes) {
             let totalMinutes = ((minutes % 1440) + 1440) % 1440;
             let h = Math.floor(totalMinutes / 60);
@@ -850,7 +853,7 @@
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         }
 
-        // ★★★ 修正：12小时制也正确 ★★★
+        // ★★★ 修正：12小时制正确显示 ★★★
         function format12h(minutes) {
             let totalMinutes = ((minutes % 1440) + 1440) % 1440;
             let h = Math.floor(totalMinutes / 60);
@@ -863,12 +866,14 @@
         }
 
         function getAmPm(hour) { return hour >= 12 ? 'PM' : 'AM'; }
+
         function formatRealTime(date) {
             const h = String(date.getHours()).padStart(2, '0');
             const m = String(date.getMinutes()).padStart(2, '0');
             const s = String(date.getSeconds()).padStart(2, '0');
             return `${h}:${m}:${s}`;
         }
+
         function formatCountdown(seconds) {
             if (seconds < 0) seconds = 0;
             const h = Math.floor(seconds / 3600);
@@ -878,6 +883,7 @@
             if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
             return `${s}s`;
         }
+
         function getInputMinutes(mode, hour, minute, ampm) {
             let h = hour;
             if (mode === '12h') {
@@ -1159,6 +1165,7 @@
             return html;
         }
 
+        // ★★★ 修正：乘以 1.2 系数 ★★★
         function renderPokemon(hour, minute, seconds, mode, ampm) {
             const now = new Date();
             const refreshTime = new Date(now.getTime() + seconds * 1000);
@@ -1177,7 +1184,8 @@
             }
 
             const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
-            const intervalMinutes = seconds;
+            // ★★★ 核心修正：现实1秒 = 游戏内1.2分钟 ★★★
+            const intervalMinutes = seconds * 1.2;
             let nextMinutes = (currentMinutes + intervalMinutes) % (24 * 60);
             const period = getPeriod(nextMinutes);
 
@@ -1233,6 +1241,7 @@
             });
         }
 
+        // ===== Mega =====
         function renderMega(selectedPeriod = '全部') {
             const container = document.getElementById('tab-mega');
             const periods = ['全部', '任意', '黎明', '上午', '下午', '黄昏', '夜晚'];
@@ -1307,6 +1316,7 @@
             });
         }
 
+        // ===== Boss =====
         function renderBossList(containerId) {
             const container = document.getElementById(containerId);
             let html = `
@@ -1347,6 +1357,7 @@
             }
         }
 
+        // ===== 预测 =====
         function renderPredict() {
             const container = document.getElementById('tab-predict');
             let html = `
@@ -1462,8 +1473,9 @@
                 const now = new Date();
                 const refreshTime = new Date(now.getTime() + sec * 1000);
                 const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
-                let intervalMin = interval ? interval : sec;
-                if (isNaN(intervalMin) || intervalMin <= 0) intervalMin = sec;
+                // ★★★ 修正：乘以 1.2 ★★★
+                let intervalMin = interval ? interval * 1.2 : sec * 1.2;
+                if (isNaN(intervalMin) || intervalMin <= 0) intervalMin = sec * 1.2;
 
                 const ampmLabel = mode === '24h' ? getAmPm(hour) : ampm;
 
@@ -1659,7 +1671,8 @@
         initFontSelector();
         setTimeout(updateMainAmpmHint, 100);
 
-        console.log('✅ 神兽刷新终端 V1.0 已加载（游戏内时间24小时制修复版）');
+        console.log('✅ 神兽刷新终端 V1.0 已加载（时间换算 1.2 倍修正）');
+        console.log('⏱ 现实1秒 = 游戏内1.2分钟（标准MC时间）');
     </script>
 </body>
 </html>
