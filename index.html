@@ -2,9 +2,8 @@
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <title>神兽刷新终端 · V1.0</title>
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         /* ===== CSS 变量（双皮肤） ===== */
@@ -80,7 +79,7 @@
             color: var(--text-primary);
             font-family: var(--font-family);
             min-height: 100vh;
-            padding: 20px;
+            padding: 12px;
             display: flex;
             justify-content: center;
             transition: background 0.4s, color 0.4s;
@@ -90,68 +89,75 @@
             width: 100%;
             background: var(--bg-secondary);
             border-radius: var(--border-radius);
-            padding: 30px 28px;
+            padding: 20px 18px;
             box-shadow: 0 0 50px var(--shadow-glow);
             border: 1px solid var(--border-color);
             transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
         }
 
+        /* ===== 标题（手机适配） ===== */
         .header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 16px;
-            margin-bottom: 22px;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             transition: border-color 0.4s;
         }
         .header h1 {
-            font-size: 28px;
+            font-size: clamp(18px, 5vw, 28px);
             font-weight: 400;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             color: var(--text-accent);
             text-shadow: 0 0 18px rgba(110, 232, 184, 0.15);
             transition: color 0.4s, text-shadow 0.4s;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             flex-wrap: wrap;
         }
         .header h1 .version {
-            font-size: 14px;
+            font-size: clamp(10px, 2.5vw, 14px);
             font-weight: 300;
             color: var(--text-secondary);
-            margin-left: 10px;
+            margin-left: 4px;
             letter-spacing: 0;
             opacity: 0.7;
         }
         .header h1 .sticker {
-            height: 48px;
+            height: clamp(28px, 5vw, 48px);
             border-radius: 8px;
-            margin-left: 6px;
+            margin-left: 4px;
             vertical-align: middle;
             border: 2px solid rgba(110, 232, 184, 0.3);
             transition: 0.3s;
         }
-        .header h1 .sticker:hover {
-            transform: scale(1.08);
-            border-color: var(--text-accent);
-        }
         .header .right-group {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+        .header .ver-badge {
+            font-size: clamp(10px, 2vw, 13px);
+            background: var(--badge-bg);
+            padding: 2px 12px;
+            border-radius: 40px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+            transition: background 0.4s, color 0.4s, border-color 0.4s;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 0.5px;
         }
 
         .theme-toggle {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            gap: 4px;
             background: var(--bg-panel);
-            padding: 4px 8px;
+            padding: 3px 6px;
             border-radius: 40px;
             border: 1px solid var(--border-light);
             transition: background 0.4s, border-color 0.4s;
@@ -160,10 +166,10 @@
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            padding: 4px 14px;
+            padding: 2px 10px;
             border-radius: 30px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: clamp(11px, 2vw, 13px);
             font-family: var(--font-family);
             transition: 0.2s;
         }
@@ -177,73 +183,65 @@
         .font-selector {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
         }
-        .font-selector label { font-size: 12px; color: var(--text-secondary); }
+        .font-selector label { font-size: clamp(10px, 1.8vw, 12px); color: var(--text-secondary); }
         .font-selector select {
             background: var(--bg-input);
             border: 1px solid var(--border-light);
             color: var(--text-primary);
-            padding: 4px 10px;
+            padding: 2px 8px;
             border-radius: 30px;
-            font-size: 13px;
+            font-size: clamp(10px, 1.8vw, 13px);
             outline: none;
             font-family: var(--font-family);
             cursor: pointer;
             transition: background 0.4s, border-color 0.4s, color 0.4s;
+            max-width: 100px;
         }
         .font-selector select:focus { border-color: var(--tab-active); }
 
-        .header .ver-badge {
-            font-size: 13px;
-            background: var(--badge-bg);
-            padding: 4px 16px;
-            border-radius: 40px;
-            color: var(--text-secondary);
-            border: 1px solid var(--border-light);
-            transition: background 0.4s, color 0.4s, border-color 0.4s;
-            font-family: 'Orbitron', monospace;
-            letter-spacing: 0.5px;
-        }
-
-        /* ===== 主输入区 ===== */
+        /* ===== 主输入区（手机适配） ===== */
         .main-input {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px 20px;
+            gap: 10px 14px;
             background: var(--bg-panel);
-            padding: 18px 22px;
+            padding: 14px 16px;
             border-radius: 18px;
             border: 1px solid var(--border-light);
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             align-items: flex-end;
             transition: background 0.4s, border-color 0.4s;
         }
         .main-input .group {
-            flex: 1 1 100px;
+            flex: 1 1 auto;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
+            min-width: 0;
         }
         .main-input .group label {
-            font-size: 12px;
+            font-size: clamp(10px, 2vw, 12px);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             color: var(--text-secondary);
             transition: color 0.4s;
+            white-space: nowrap;
         }
         .main-input .group input {
             background: var(--bg-input);
             border: 1px solid var(--border-light);
             color: var(--text-primary);
-            padding: 10px 14px;
+            padding: 8px 10px;
             border-radius: 10px;
-            font-size: 17px;
+            font-size: clamp(14px, 3vw, 17px);
             font-family: 'Orbitron', 'Courier New', monospace;
             outline: none;
             width: 100%;
             text-align: center;
             transition: background 0.4s, border-color 0.4s, color 0.4s;
+            min-width: 0;
         }
         .main-input .group input:focus {
             border-color: var(--tab-active);
@@ -251,29 +249,29 @@
         }
         .time-split {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             align-items: center;
+            flex-wrap: wrap;
         }
-        .time-split input { flex: 1; min-width: 44px; }
-        .time-split span { color: var(--text-secondary); font-size: 20px; }
+        .time-split input { flex: 1; min-width: 36px; }
+        .time-split span { color: var(--text-secondary); font-size: clamp(16px, 3vw, 20px); }
 
-        /* ★★★ 时间模式切换 ★★★ */
         .mode-toggle {
             display: flex;
-            gap: 4px;
+            gap: 3px;
             background: var(--bg-input);
             border-radius: 30px;
-            padding: 3px;
+            padding: 2px;
             border: 1px solid var(--border-light);
         }
         .mode-toggle button {
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            padding: 4px 14px;
+            padding: 3px 10px;
             border-radius: 30px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: clamp(10px, 1.8vw, 12px);
             font-weight: 600;
             font-family: var(--font-family);
             transition: 0.2s;
@@ -284,28 +282,27 @@
         }
         .mode-toggle button:hover:not(.active) { color: var(--text-primary); }
 
-        /* ★★★ AM/PM 切换按钮 ★★★ */
+        /* ★★★ AM/PM 切换（优化小屏） ★★★ */
         .ampm-toggle {
             display: flex;
-            gap: 4px;
+            gap: 3px;
             background: var(--bg-input);
             border-radius: 30px;
-            padding: 3px;
+            padding: 2px;
             border: 1px solid var(--border-light);
-            min-width: 80px;
+            flex-shrink: 0;
         }
         .ampm-toggle button {
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            padding: 4px 14px;
+            padding: 3px 10px;
             border-radius: 30px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: clamp(10px, 1.8vw, 13px);
             font-weight: 600;
             font-family: var(--font-family);
             transition: 0.2s;
-            flex: 1;
         }
         .ampm-toggle button.active {
             background: var(--btn-bg);
@@ -313,31 +310,52 @@
         }
         .ampm-toggle button:hover:not(.active) { color: var(--text-primary); }
 
+        /* ★★★ 24h 模式下显示的 AM/PM 识别标签 ★★★ */
+        .ampm-hint {
+            font-size: clamp(10px, 1.6vw, 12px);
+            color: var(--text-accent);
+            background: var(--bg-input);
+            padding: 2px 10px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+            display: none;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .ampm-hint.visible { display: inline-block; }
+
         .main-input .btn {
             background: var(--btn-bg);
             border: none;
             color: #fff;
             font-weight: 600;
-            font-size: 17px;
-            padding: 10px 32px;
+            font-size: clamp(14px, 2.5vw, 17px);
+            padding: 8px 20px;
             border-radius: 40px;
             cursor: pointer;
             transition: 0.25s;
             letter-spacing: 1px;
-            margin-left: auto;
-            height: 48px;
+            height: auto;
+            min-height: 44px;
             align-self: flex-end;
             box-shadow: 0 0 24px var(--btn-shadow);
             font-family: var(--font-family);
+            flex-shrink: 0;
         }
         .main-input .btn:hover { background: var(--btn-hover); transform: scale(1.02); }
-        .main-input .hint { font-size: 11px; color: var(--text-dim); transition: color 0.4s; }
+        .main-input .hint {
+            font-size: clamp(9px, 1.5vw, 11px);
+            color: var(--text-dim);
+            transition: color 0.4s;
+        }
 
+        /* ===== 标签页 ===== */
         .tabs {
             display: flex;
             gap: 2px;
             border-bottom: 2px solid var(--border-light);
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
             transition: border-color 0.4s;
         }
@@ -345,8 +363,8 @@
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            padding: 10px 22px;
-            font-size: 15px;
+            padding: 8px 14px;
+            font-size: clamp(12px, 2.2vw, 15px);
             font-weight: 600;
             cursor: pointer;
             border-bottom: 3px solid transparent;
@@ -366,19 +384,19 @@
 
         .sub-tabs {
             display: flex;
-            gap: 6px;
-            margin-bottom: 18px;
+            gap: 4px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             border-bottom: 1px solid var(--border-light);
-            padding-bottom: 10px;
+            padding-bottom: 8px;
             transition: border-color 0.4s;
         }
         .sub-tab-btn {
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            padding: 6px 18px;
-            font-size: 14px;
+            padding: 4px 14px;
+            font-size: clamp(11px, 2vw, 14px);
             font-weight: 500;
             cursor: pointer;
             border-radius: 20px;
@@ -396,20 +414,20 @@
 
         .search-bar {
             display: flex;
-            gap: 12px;
-            margin-bottom: 18px;
+            gap: 8px;
+            margin-bottom: 14px;
             align-items: center;
             flex-wrap: wrap;
         }
         .search-bar input {
             flex: 1;
-            min-width: 200px;
+            min-width: 120px;
             background: var(--bg-input);
             border: 1px solid var(--border-light);
             color: var(--text-primary);
-            padding: 10px 16px;
+            padding: 8px 14px;
             border-radius: 30px;
-            font-size: 15px;
+            font-size: clamp(13px, 2.2vw, 15px);
             outline: none;
             font-family: var(--font-family);
             transition: background 0.4s, border-color 0.4s, color 0.4s;
@@ -419,10 +437,10 @@
             box-shadow: 0 0 14px rgba(74, 240, 176, 0.08);
         }
         .search-bar .count-badge {
-            font-size: 13px;
+            font-size: clamp(11px, 1.8vw, 13px);
             color: var(--text-secondary);
             background: var(--bg-panel);
-            padding: 4px 16px;
+            padding: 3px 12px;
             border-radius: 30px;
             white-space: nowrap;
             transition: background 0.4s, color 0.4s;
@@ -430,18 +448,18 @@
 
         .filter-buttons {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             flex-wrap: wrap;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
         .filter-btn {
             background: var(--bg-item);
             border: 1px solid var(--border-light);
             color: var(--text-secondary);
-            padding: 5px 16px;
+            padding: 3px 12px;
             border-radius: 30px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: clamp(11px, 1.6vw, 13px);
             transition: 0.2s;
             font-family: var(--font-family);
         }
@@ -455,125 +473,127 @@
         .panel {
             background: var(--bg-panel);
             border-radius: 16px;
-            padding: 16px 20px;
+            padding: 14px 16px;
             border: 1px solid var(--panel-border);
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             transition: background 0.4s, border-color 0.4s;
         }
         .panel-title {
-            font-size: 13px;
+            font-size: clamp(11px, 1.8vw, 13px);
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             color: var(--text-secondary);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             border-bottom: 1px dashed var(--border-light);
-            padding-bottom: 8px;
+            padding-bottom: 6px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             transition: color 0.4s, border-color 0.4s;
         }
         .panel-title .highlight { color: var(--text-accent); }
 
-        /* ★★★ 现实时间显示 ★★★ */
+        /* ★★★ 现实/游戏时间显示 ★★★ */
         .realtime-display {
             background: var(--bg-item);
             border-radius: 14px;
-            padding: 14px 20px;
+            padding: 12px 16px;
             border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .realtime-display .row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 16px;
-            transition: background 0.4s, border-color 0.4s;
-        }
-        .realtime-display .time-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 6px 12px;
         }
         .realtime-display .label {
-            font-size: 12px;
+            font-size: clamp(10px, 1.5vw, 12px);
             color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
         .realtime-display .value {
-            font-size: 20px;
+            font-size: clamp(16px, 3vw, 20px);
             font-weight: 600;
             color: var(--text-accent);
             font-family: 'Orbitron', monospace;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
-        .realtime-display .arrow {
-            color: var(--text-dim);
-            font-size: 22px;
-            margin: 0 4px;
-        }
+        .realtime-display .value.gold { color: var(--text-gold); }
+        .realtime-display .arrow { color: var(--text-dim); font-size: clamp(14px, 2vw, 20px); }
         .realtime-display .countdown {
-            font-size: 16px;
+            font-size: clamp(13px, 2vw, 16px);
             color: var(--text-gold);
             font-family: 'Orbitron', monospace;
         }
         .realtime-display .countdown span {
             background: var(--bg-input);
-            padding: 2px 10px;
+            padding: 1px 8px;
             border-radius: 12px;
             border: 1px solid var(--border-light);
         }
+        .realtime-display .game-time {
+            font-size: clamp(13px, 2vw, 16px);
+            color: var(--text-secondary);
+            font-family: 'Orbitron', monospace;
+        }
+        .realtime-display .game-time .hl { color: var(--text-accent); font-weight: 600; }
 
         .pokemon-list {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
             width: 100%;
         }
         .pokemon-item {
-            font-size: 14px;
+            font-size: clamp(12px, 1.8vw, 14px);
             background: var(--bg-item);
-            padding: 5px 14px;
+            padding: 4px 12px;
             border-radius: 24px;
             border: 1px solid var(--border-light);
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
-            gap: 4px 14px;
+            gap: 3px 10px;
             transition: background 0.4s, border-color 0.4s;
         }
         .pokemon-item .name { font-weight: 500; color: var(--text-primary); }
         .pokemon-item .terrain {
-            font-size: 12px;
+            font-size: clamp(10px, 1.5vw, 12px);
             color: var(--text-secondary);
             background: var(--bg-input);
-            padding: 0 12px;
+            padding: 0 10px;
             border-radius: 16px;
             border: 1px solid var(--border-light);
             transition: color 0.4s, background 0.4s, border-color 0.4s;
         }
-        .pokemon-item .sub { font-size: 11px; color: var(--text-accent); }
+        .pokemon-item .sub { font-size: clamp(10px, 1.4vw, 11px); color: var(--text-accent); }
         .pokemon-item .time-tag {
-            font-size: 11px;
+            font-size: clamp(10px, 1.4vw, 11px);
             color: var(--time-tag-color);
             background: var(--time-tag-bg);
-            padding: 0 10px;
+            padding: 0 8px;
             border-radius: 12px;
             transition: color 0.4s, background 0.4s;
         }
-        .empty { color: var(--text-dim); font-style: italic; padding: 8px 0; transition: color 0.4s; }
+        .empty { color: var(--text-dim); font-style: italic; padding: 6px 0; transition: color 0.4s; }
 
         .boss-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 8px;
             margin-top: 4px;
         }
         .boss-card {
             background: var(--bg-item);
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-radius: 14px;
             border: 1px solid var(--border-light);
             display: flex;
@@ -585,34 +605,34 @@
         .boss-card .bname {
             font-weight: 600;
             color: var(--boss-gold);
-            font-size: 15px;
+            font-size: clamp(13px, 2vw, 15px);
             transition: color 0.4s;
         }
         .boss-card .bname .za {
             color: var(--za-color);
             font-weight: 400;
-            font-size: 12px;
+            font-size: clamp(10px, 1.4vw, 12px);
             margin-right: 4px;
             transition: color 0.4s;
         }
-        .boss-card .bterrain { font-size: 12px; color: var(--text-secondary); transition: color 0.4s; }
+        .boss-card .bterrain { font-size: clamp(10px, 1.4vw, 12px); color: var(--text-secondary); transition: color 0.4s; }
 
         .future-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
             margin-top: 6px;
         }
         .future-card {
             background: var(--bg-item);
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 14px;
             border-left: 3px solid var(--card-border-left);
             transition: background 0.4s, border-color 0.4s;
         }
-        .future-card .round { font-size: 12px; color: var(--text-secondary); transition: color 0.4s; }
+        .future-card .round { font-size: clamp(10px, 1.5vw, 12px); color: var(--text-secondary); transition: color 0.4s; }
         .future-card .time {
-            font-size: 18px;
+            font-size: clamp(15px, 2.5vw, 18px);
             font-weight: 600;
             color: var(--text-accent);
             transition: color 0.4s;
@@ -620,36 +640,37 @@
             letter-spacing: 0.5px;
         }
         .future-card .period-tag {
-            font-size: 12px;
+            font-size: clamp(10px, 1.5vw, 12px);
             background: var(--bg-panel);
-            padding: 0 12px;
+            padding: 0 10px;
             border-radius: 12px;
             display: inline-block;
             color: var(--text-secondary);
             transition: background 0.4s, color 0.4s;
         }
-        .future-card .count { font-size: 13px; color: var(--text-secondary); transition: color 0.4s; }
+        .future-card .count { font-size: clamp(11px, 1.6vw, 13px); color: var(--text-secondary); transition: color 0.4s; }
 
         .predict-input {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px 20px;
+            gap: 10px 14px;
             background: var(--bg-item);
-            padding: 14px 18px;
+            padding: 12px 14px;
             border-radius: 14px;
             border: 1px solid var(--border-light);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             align-items: flex-end;
             transition: background 0.4s, border-color 0.4s;
         }
         .predict-input .group {
-            flex: 1 1 90px;
+            flex: 1 1 auto;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
+            min-width: 0;
         }
         .predict-input .group label {
-            font-size: 11px;
+            font-size: clamp(9px, 1.4vw, 11px);
             text-transform: uppercase;
             color: var(--text-secondary);
             letter-spacing: 0.5px;
@@ -659,14 +680,15 @@
             background: var(--bg-input);
             border: 1px solid var(--border-light);
             color: var(--text-primary);
-            padding: 8px 12px;
+            padding: 6px 10px;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: clamp(13px, 2.2vw, 16px);
             font-family: 'Orbitron', 'Courier New', monospace;
             outline: none;
             width: 100%;
             text-align: center;
             transition: background 0.4s, border-color 0.4s, color 0.4s;
+            min-width: 0;
         }
         .predict-input .group input:focus { border-color: var(--tab-active); }
         .predict-input .btn-sm {
@@ -674,47 +696,54 @@
             border: none;
             color: #fff;
             font-weight: 600;
-            font-size: 15px;
-            padding: 8px 24px;
+            font-size: clamp(13px, 2vw, 15px);
+            padding: 6px 18px;
             border-radius: 30px;
             cursor: pointer;
             transition: 0.2s;
-            height: 42px;
+            height: auto;
+            min-height: 38px;
             align-self: flex-end;
             font-family: var(--font-family);
+            flex-shrink: 0;
         }
         .predict-input .btn-sm:hover { background: var(--btn-hover); }
 
         .footer {
-            margin-top: 28px;
+            margin-top: 22px;
             text-align: center;
-            font-size: 11px;
+            font-size: clamp(9px, 1.4vw, 11px);
             color: var(--text-dim);
             border-top: 1px solid var(--border-light);
-            padding-top: 16px;
+            padding-top: 14px;
             transition: color 0.4s, border-color 0.4s;
         }
 
         @media (max-width: 640px) {
-            .container { padding: 16px; }
-            .main-input { flex-direction: column; }
+            .container { padding: 12px 10px; border-radius: 18px; }
+            .main-input { padding: 12px; gap: 8px; }
+            .main-input .group { flex: 1 1 100%; }
             .main-input .btn { width: 100%; margin-left: 0; }
             .predict-input { flex-direction: column; }
             .predict-input .btn-sm { width: 100%; }
-            .tab-btn { padding: 8px 14px; font-size: 13px; }
-            .sub-tab-btn { padding: 4px 12px; font-size: 13px; }
+            .time-split { flex-wrap: nowrap; }
+            .time-split input { min-width: 32px; }
+            .header .right-group { width: 100%; justify-content: flex-start; }
+            .font-selector select { max-width: 80px; }
             .boss-grid { grid-template-columns: 1fr 1fr; }
-            .header h1 { font-size: 20px; }
-            .header h1 .sticker { height: 32px; }
-            .header .ver-badge { font-size: 11px; padding: 2px 12px; }
-            .theme-toggle button { font-size: 11px; padding: 2px 10px; }
-            .font-selector select { font-size: 11px; padding: 2px 8px; }
-            .realtime-display { flex-direction: column; align-items: stretch; gap: 8px; }
-            .realtime-display .time-group { justify-content: center; }
+            .future-grid { grid-template-columns: 1fr 1fr; }
+            .realtime-display .row { flex-direction: column; align-items: flex-start; gap: 4px; }
+            .realtime-display .arrow { transform: rotate(90deg); align-self: center; }
+            .tab-btn { padding: 6px 10px; font-size: clamp(10px, 2vw, 13px); }
+            .sub-tab-btn { padding: 3px 10px; font-size: clamp(10px, 1.8vw, 12px); }
         }
         @media (max-width: 420px) {
             .boss-grid { grid-template-columns: 1fr; }
-            .time-split input { min-width: 36px; }
+            .future-grid { grid-template-columns: 1fr; }
+            .time-split input { min-width: 28px; font-size: 14px; }
+            .time-split span { font-size: 14px; }
+            .ampm-toggle button { padding: 2px 8px; font-size: 10px; }
+            .mode-toggle button { padding: 2px 8px; font-size: 10px; }
         }
 
         ::-webkit-scrollbar { width: 6px; background: var(--scrollbar-track); transition: background 0.4s; }
@@ -724,6 +753,7 @@
 </head>
 <body>
     <div class="container">
+        <!-- ===== 标题 ===== -->
         <div class="header">
             <h1>
                 ⚡ 神兽刷新终端
@@ -734,16 +764,16 @@
                 <div class="font-selector">
                     <label>🔤</label>
                     <select id="fontSelect">
-                        <option value="'Orbitron','Segoe UI','Microsoft YaHei',sans-serif">科技感 (默认)</option>
-                        <option value="'Segoe UI','Microsoft YaHei',sans-serif">现代 (Segoe)</option>
-                        <option value="'Courier New',monospace">像素风 (Courier)</option>
-                        <option value="'Georgia','KaiTi',serif">复古 (Georgia)</option>
-                        <option value="'Microsoft YaHei','PingFang SC',sans-serif">中文 (雅黑)</option>
+                        <option value="'Orbitron','Segoe UI','Microsoft YaHei',sans-serif">科技感</option>
+                        <option value="'Segoe UI','Microsoft YaHei',sans-serif">现代</option>
+                        <option value="'Courier New',monospace">像素风</option>
+                        <option value="'Georgia','KaiTi',serif">复古</option>
+                        <option value="'Microsoft YaHei','PingFang SC',sans-serif">雅黑</option>
                     </select>
                 </div>
                 <div class="theme-toggle">
-                    <button class="active" data-theme="dark">🌙 暗</button>
-                    <button data-theme="light">☀️ 亮</button>
+                    <button class="active" data-theme="dark">🌙</button>
+                    <button data-theme="light">☀️</button>
                 </div>
                 <span class="ver-badge">⚡ v1.0</span>
             </div>
@@ -751,7 +781,6 @@
 
         <!-- ===== 主输入区 ===== -->
         <div class="main-input" id="mainInput">
-            <!-- 时间模式切换 -->
             <div class="group" style="flex: 0 0 auto;">
                 <label>📅 模式</label>
                 <div class="mode-toggle" id="modeToggle">
@@ -760,23 +789,22 @@
                 </div>
             </div>
 
-            <!-- 时间输入 -->
-            <div class="group" style="flex: 1 1 160px;">
+            <div class="group" style="flex: 2 1 180px;">
                 <label id="timeLabel">🕒 当前游戏时间</label>
                 <div class="time-split">
                     <input type="number" id="mainHour" placeholder="时" min="0" max="23" value="">
                     <span>:</span>
                     <input type="number" id="mainMinute" placeholder="分" min="0" max="59" value="">
-                    <!-- AM/PM 切换 (12h模式显示) -->
                     <div class="ampm-toggle" id="ampmToggle" style="display:none;">
                         <button class="active" data-ampm="AM">AM</button>
                         <button data-ampm="PM">PM</button>
                     </div>
+                    <!-- ★★★ 24h模式自动识别AM/PM后缀 ★★★ -->
+                    <span class="ampm-hint" id="ampmHint">PM</span>
                 </div>
             </div>
 
-            <!-- 秒数输入 -->
-            <div class="group" style="flex: 1 1 140px;">
+            <div class="group" style="flex: 1 1 120px;">
                 <label>⏳ 距下次刷新 (秒)</label>
                 <input type="number" id="mainSeconds" placeholder="秒数">
                 <span class="hint">1秒 = 游戏内1分钟</span>
@@ -785,7 +813,7 @@
             <button class="btn" id="mainBtn">▶ 推 算</button>
         </div>
 
-        <!-- ===== 标签页导航 ===== -->
+        <!-- ===== 标签页 ===== -->
         <div class="tabs">
             <button class="tab-btn active" data-tab="tab-pokemon">📅 神兽</button>
             <button class="tab-btn" data-tab="tab-mega">⚡ Mega</button>
@@ -831,7 +859,6 @@
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         }
 
-        // ★★★ 12小时制格式化 ★★★
         function format12h(minutes) {
             let totalMinutes = ((minutes % 1440) + 1440) % 1440;
             let h = Math.floor(totalMinutes);
@@ -843,7 +870,12 @@
             return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
         }
 
-        // ★★★ 现实时间格式化 ★★★
+        // ★★★ 获取 AM/PM（用于24h自动识别）★★★
+        function getAmPm(hour) {
+            if (hour >= 12) return 'PM';
+            return 'AM';
+        }
+
         function formatRealTime(date) {
             const h = String(date.getHours()).padStart(2, '0');
             const m = String(date.getMinutes()).padStart(2, '0');
@@ -851,7 +883,6 @@
             return `${h}:${m}:${s}`;
         }
 
-        // ★★★ 倒计时格式化 ★★★
         function formatCountdown(seconds) {
             if (seconds < 0) seconds = 0;
             const h = Math.floor(seconds / 3600);
@@ -862,7 +893,6 @@
             return `${s}s`;
         }
 
-        // ★★★ 获取输入时间（分钟）★★★
         function getInputMinutes(mode, hour, minute, ampm) {
             let h = hour;
             if (mode === '12h') {
@@ -1165,9 +1195,8 @@
             }
         }
 
-        // ★★★ 主渲染函数（支持12h模式 + 现实时间）★★★
+        // ★★★ 主渲染（含24h自动识别、显示游戏内时间） ★★★
         function renderPokemon(hour, minute, seconds, mode, ampm) {
-            // 获取当前现实时间
             const now = new Date();
             const refreshTime = new Date(now.getTime() + seconds * 1000);
 
@@ -1184,68 +1213,58 @@
                 return;
             }
 
-            // 计算游戏内时间推进（1秒 = 1游戏分钟）
             const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
             const intervalMinutes = seconds;
             let nextMinutes = (currentMinutes + intervalMinutes) % (24 * 60);
             const period = getPeriod(nextMinutes);
 
-            // 格式化显示
             const currentTimeStr = mode === '12h' ? format12h(currentMinutes) : formatMinutes(currentMinutes);
             const nextTimeStr = mode === '12h' ? format12h(nextMinutes) : formatMinutes(nextMinutes);
 
-            // ★★★ 构建现实时间显示 ★★★
+            // ★★★ 24h模式下自动识别AM/PM显示 ★★★
+            const ampmLabel = mode === '24h' ? getAmPm(hour) : ampm;
+            // 获取游戏内刷新时间（游戏内时间点）
+            const gameRefreshTime = nextTimeStr;
+
             const realtimeHtml = `
                 <div class="realtime-display">
-                    <div class="time-group">
+                    <div class="row">
                         <span class="label">🕐 当前现实</span>
                         <span class="value">${formatRealTime(now)}</span>
-                    </div>
-                    <span class="arrow">➜</span>
-                    <div class="time-group">
-                        <span class="label">🎯 刷新时间</span>
-                        <span class="value" style="color:var(--text-gold);">${formatRealTime(refreshTime)}</span>
+                        <span class="label" style="margin-left:auto;">🎯 刷新现实</span>
+                        <span class="value gold">${formatRealTime(refreshTime)}</span>
                         <span class="countdown">⏱ <span>${formatCountdown(seconds)}</span></span>
+                    </div>
+                    <div class="row">
+                        <span class="label">🎮 游戏内时间</span>
+                        <span class="game-time">${currentTimeStr} <span style="color:var(--text-dim);">→</span> <span class="hl">${gameRefreshTime}</span> (${period})</span>
+                        <span class="label" style="margin-left:auto;">AM/PM</span>
+                        <span class="value" style="font-size:clamp(14px,2.5vw,18px);">${ampmLabel}</span>
                     </div>
                 </div>
             `;
 
-            // 构建普通神兽列表
+            // 高版本
             const highFiltered = POKEMON_DATA_HIGH.filter(p => p.times.includes(period));
             const highTitle =
                 `📅 高版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${highFiltered.length}</span> 只`;
-
-            // 先渲染高版本列表（含现实时间）
-            let html = realtimeHtml;
-            // 用临时容器渲染高版本
-            const tempHigh = document.createElement('div');
-            tempHigh.id = 'temp-high';
-            document.getElementById('sub-high').appendChild(tempHigh);
-            renderPokemonList('sub-high', POKEMON_DATA_HIGH, (data) => data.filter(p => p.times.includes(period)), highTitle);
-            // 重新获取并插入现实时间
             const highContainer = document.getElementById('sub-high');
-            const highPanel = highContainer.querySelector('.panel');
-            if (highPanel) {
-                // 在panel前面插入现实时间
-                const realDiv = document.createElement('div');
-                realDiv.innerHTML = realtimeHtml;
-                highContainer.insertBefore(realDiv.firstElementChild, highPanel);
-            }
+            highContainer.innerHTML = '';
+            const realDiv = document.createElement('div');
+            realDiv.innerHTML = realtimeHtml;
+            highContainer.appendChild(realDiv.firstElementChild);
+            renderPokemonList('sub-high', POKEMON_DATA_HIGH, (data) => data.filter(p => p.times.includes(period)), highTitle);
 
             // 低版本
             const lowFiltered = POKEMON_DATA_LOW.filter(p => p.times.includes(period));
             const lowTitle =
                 `📅 低版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${lowFiltered.length}</span> 只`;
-            renderPokemonList('sub-low', POKEMON_DATA_LOW, (data) => data.filter(p => p.times.includes(period)), lowTitle);
-
-            // 在低版本也插入现实时间
             const lowContainer = document.getElementById('sub-low');
-            const lowPanel = lowContainer.querySelector('.panel');
-            if (lowPanel) {
-                const realDiv2 = document.createElement('div');
-                realDiv2.innerHTML = realtimeHtml;
-                lowContainer.insertBefore(realDiv2.firstElementChild, lowPanel);
-            }
+            lowContainer.innerHTML = '';
+            const realDiv2 = document.createElement('div');
+            realDiv2.innerHTML = realtimeHtml;
+            lowContainer.appendChild(realDiv2.firstElementChild);
+            renderPokemonList('sub-low', POKEMON_DATA_LOW, (data) => data.filter(p => p.times.includes(period)), lowTitle);
         }
 
         // ===== Mega =====
@@ -1364,7 +1383,7 @@
             }
         }
 
-        // ===== 预测（支持12h模式 + 现实时间）=====
+        // ===== 预测（支持12h模式 + 现实时间 + 游戏内时间） =====
         function renderPredict() {
             const container = document.getElementById('tab-predict');
             let html = `
@@ -1386,6 +1405,7 @@
                                 <button class="active" data-ampm="AM">AM</button>
                                 <button data-ampm="PM">PM</button>
                             </div>
+                            <span class="ampm-hint" id="predAmpmHint" style="display:none;">PM</span>
                         </div>
                     </div>
                     <div class="group">
@@ -1413,17 +1433,21 @@
                     this.classList.add('active');
                     const mode = this.dataset.mode;
                     const ampmToggle = document.getElementById('predAmpmToggle');
+                    const ampmHint = document.getElementById('predAmpmHint');
                     const hourInput = document.getElementById('predHour');
                     if (mode === '12h') {
                         ampmToggle.style.display = 'flex';
+                        ampmHint.style.display = 'none';
                         hourInput.placeholder = '时(1-12)';
                         hourInput.min = 1;
                         hourInput.max = 12;
                     } else {
                         ampmToggle.style.display = 'none';
+                        ampmHint.style.display = 'inline-block';
                         hourInput.placeholder = '时';
                         hourInput.min = 0;
                         hourInput.max = 23;
+                        updatePredAmpmHint();
                     }
                 });
             });
@@ -1436,8 +1460,22 @@
                 });
             });
 
+            // ★★★ 预测页24h自动识别AM/PM ★★★
+            document.getElementById('predHour').addEventListener('input', function() {
+                updatePredAmpmHint();
+            });
+            function updatePredAmpmHint() {
+                const hour = parseInt(document.getElementById('predHour').value, 10);
+                const hint = document.getElementById('predAmpmHint');
+                if (!isNaN(hour) && hour >= 0 && hour <= 23) {
+                    hint.textContent = hour >= 12 ? 'PM' : 'AM';
+                    hint.style.display = 'inline-block';
+                } else {
+                    hint.style.display = 'none';
+                }
+            }
+
             document.getElementById('predBtn').addEventListener('click', function() {
-                // 获取预测页面的模式
                 const modeBtn = document.querySelector('#predModeToggle .active');
                 const mode = modeBtn ? modeBtn.dataset.mode : '24h';
                 const ampmBtn = document.querySelector('#predAmpmToggle .active');
@@ -1463,25 +1501,26 @@
                     return;
                 }
 
-                // 现实时间
                 const now = new Date();
                 const refreshTime = new Date(now.getTime() + sec * 1000);
-
                 const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
                 let intervalMin = interval ? interval : sec;
                 if (isNaN(intervalMin) || intervalMin <= 0) intervalMin = sec;
 
+                const ampmLabel = mode === '24h' ? getAmPm(hour) : ampm;
+
                 let resultHtml = `
                     <div class="realtime-display">
-                        <div class="time-group">
+                        <div class="row">
                             <span class="label">🕐 当前现实</span>
                             <span class="value">${formatRealTime(now)}</span>
-                        </div>
-                        <span class="arrow">➜</span>
-                        <div class="time-group">
-                            <span class="label">🎯 刷新时间</span>
-                            <span class="value" style="color:var(--text-gold);">${formatRealTime(refreshTime)}</span>
+                            <span class="label" style="margin-left:auto;">🎯 刷新现实</span>
+                            <span class="value gold">${formatRealTime(refreshTime)}</span>
                             <span class="countdown">⏱ <span>${formatCountdown(sec)}</span></span>
+                        </div>
+                        <div class="row">
+                            <span class="label">🎮 AM/PM</span>
+                            <span class="value" style="font-size:clamp(14px,2.5vw,18px);">${ampmLabel}</span>
                         </div>
                     </div>
                     <div class="panel">
@@ -1522,7 +1561,6 @@
             themeBtns.forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.theme === savedTheme);
             });
-
             themeBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
                     const theme = this.dataset.theme;
@@ -1539,7 +1577,6 @@
             const savedFont = localStorage.getItem('pokedex-font') || select.value;
             select.value = savedFont;
             document.documentElement.style.setProperty('--font-family', savedFont);
-
             select.addEventListener('change', function() {
                 const font = this.value;
                 document.documentElement.style.setProperty('--font-family', font);
@@ -1547,21 +1584,36 @@
             });
         }
 
+        // ★★★ 主页面24h自动识别AM/PM ★★★
+        function updateMainAmpmHint() {
+            const hour = parseInt(document.getElementById('mainHour').value, 10);
+            const hint = document.getElementById('ampmHint');
+            if (!isNaN(hour) && hour >= 0 && hour <= 23) {
+                hint.textContent = hour >= 12 ? 'PM' : 'AM';
+                hint.classList.add('visible');
+            } else {
+                hint.classList.remove('visible');
+            }
+        }
+        document.getElementById('mainHour').addEventListener('input', updateMainAmpmHint);
+
         // ================================================================
         // 5. UI 绑定 & 初始化
         // ================================================================
 
-        // ★★★ 主页面模式切换 ★★★
+        // 主页面模式切换
         document.querySelectorAll('#modeToggle button').forEach(btn => {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('#modeToggle button').forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
                 const mode = this.dataset.mode;
                 const ampmToggle = document.getElementById('ampmToggle');
+                const ampmHint = document.getElementById('ampmHint');
                 const hourInput = document.getElementById('mainHour');
                 const timeLabel = document.getElementById('timeLabel');
                 if (mode === '12h') {
                     ampmToggle.style.display = 'flex';
+                    ampmHint.classList.remove('visible');
                     hourInput.placeholder = '时(1-12)';
                     hourInput.min = 1;
                     hourInput.max = 12;
@@ -1572,11 +1624,11 @@
                     hourInput.min = 0;
                     hourInput.max = 23;
                     timeLabel.textContent = '🕒 当前游戏时间';
+                    updateMainAmpmHint();
                 }
             });
         });
 
-        // ★★★ 主页面 AM/PM 切换 ★★★
         document.querySelectorAll('#ampmToggle button').forEach(btn => {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('#ampmToggle button').forEach(b => b.classList.remove('active'));
@@ -1613,7 +1665,6 @@
             });
         });
 
-        // ★★★ 主按钮（获取模式 + AM/PM）★★★
         document.getElementById('mainBtn').addEventListener('click', function() {
             const modeBtn = document.querySelector('#modeToggle .active');
             const mode = modeBtn ? modeBtn.dataset.mode : '24h';
@@ -1652,11 +1703,13 @@
         initTheme();
         initFontSelector();
 
-        console.log('✅ 神兽刷新终端 V1.0 BY灰の魔女 已加载（12h模式 + 现实时间）');
-        console.log('🕒 支持 24h / 12h(AM/PM) 两种时间模式');
-        console.log('⏰ 推算后自动显示现实刷新时间');
-        console.log('🔤 支持 5 种字体切换');
-        console.log('🌓 支持 暗色/亮色 双主题');
+        // 初始加载时识别一次24h的AM/PM
+        setTimeout(updateMainAmpmHint, 100);
+
+        console.log('✅ 神兽刷新终端 V1.0 已加载（手机优化 + 24h自动识别AM/PM + 游戏内时间）');
+        console.log('📱 手机端自适应排版');
+        console.log('🕒 24h模式自动识别AM/PM后缀');
+        console.log('🎮 显示刷新时的游戏内时间');
     </script>
 </body>
 </html>
