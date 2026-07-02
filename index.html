@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神兽刷新终端 · V1.0</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS 变量（双皮肤） ===== */
+        :root {
+            --bg-primary: #0a0d1a;
+            --bg-secondary: #10182b;
+            --bg-panel: #0c1424;
+            --bg-input: #060c18;
+            --bg-item: #0a1220;
+            --border-color: #1e3050;
+            --border-light: #162030;
+            --text-primary: #c8d8f0;
+            --text-secondary: #5a7a9a;
+            --text-accent: #6ee8b8;
+            --text-gold: #f0d07a;
+            --text-dim: #3a5a6a;
+            --shadow-glow: rgba(0, 255, 200, 0.06);
+            --btn-bg: #1a8a6a;
+            --btn-hover: #2aa87a;
+            --btn-shadow: rgba(26, 138, 106, 0.2);
+            --tab-active: #4af0b0;
+            --filter-active-bg: #1a4a3a;
+            --filter-active-border: #4af0b0;
+            --card-border-left: #2a6a6a;
+            --boss-gold: #f0d07a;
+            --za-color: #d0a050;
+            --scrollbar-track: #0a1220;
+            --scrollbar-thumb: #1a3a4a;
+            --scrollbar-thumb-hover: #2a5a6a;
+            --badge-bg: #1a2a3a;
+            --panel-border: #162030;
+            --time-tag-bg: #141c2a;
+            --time-tag-color: #8a7a5a;
+            --font-family: 'Orbitron', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            --border-radius: 28px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f4fa;
+            --bg-secondary: #ffffff;
+            --bg-panel: #f5f8fc;
+            --bg-input: #e8edf5;
+            --bg-item: #eef2f8;
+            --border-color: #b0c8e0;
+            --border-light: #d0dce8;
+            --text-primary: #1a2a3a;
+            --text-secondary: #4a6a8a;
+            --text-accent: #1a8a6a;
+            --text-gold: #b09040;
+            --text-dim: #6a8aaa;
+            --shadow-glow: rgba(0, 0, 0, 0.04);
+            --btn-bg: #1a8a6a;
+            --btn-hover: #2aa87a;
+            --btn-shadow: rgba(26, 138, 106, 0.15);
+            --tab-active: #1a8a6a;
+            --filter-active-bg: #d0e8e0;
+            --filter-active-border: #1a8a6a;
+            --card-border-left: #4a9a8a;
+            --boss-gold: #b09040;
+            --za-color: #a08840;
+            --scrollbar-track: #e8ecf0;
+            --scrollbar-thumb: #b0c8d8;
+            --scrollbar-thumb-hover: #90a8b8;
+            --badge-bg: #dce4ec;
+            --panel-border: #d0dce8;
+            --time-tag-bg: #e8ecf0;
+            --time-tag-color: #5a7a6a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            transition: background 0.4s, color 0.4s;
+        }
+        .container {
+            max-width: 1150px;
+            width: 100%;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 30px 28px;
+            box-shadow: 0 0 50px var(--shadow-glow);
+            border: 1px solid var(--border-color);
+            transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: border-color 0.4s;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: var(--text-accent);
+            text-shadow: 0 0 18px rgba(110, 232, 184, 0.15);
+            transition: color 0.4s, text-shadow 0.4s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .header h1 .version {
+            font-size: 14px;
+            font-weight: 300;
+            color: var(--text-secondary);
+            margin-left: 10px;
+            letter-spacing: 0;
+            opacity: 0.7;
+        }
+        .header h1 .sticker {
+            height: 48px;
+            border-radius: 8px;
+            margin-left: 6px;
+            vertical-align: middle;
+            border: 2px solid rgba(110, 232, 184, 0.3);
+            transition: 0.3s;
+        }
+        .header h1 .sticker:hover {
+            transform: scale(1.08);
+            border-color: var(--text-accent);
+        }
+        .header .right-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-panel);
+            padding: 4px 8px;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .theme-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: var(--font-family);
+            transition: 0.2s;
+        }
+        .theme-toggle button:hover { color: var(--text-primary); }
+        .theme-toggle button.active {
+            background: var(--filter-active-bg);
+            color: var(--text-accent);
+            border: 1px solid var(--filter-active-border);
+        }
+
+        .font-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .font-selector label { font-size: 12px; color: var(--text-secondary); }
+        .font-selector select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 13px;
+            outline: none;
+            font-family: var(--font-family);
+            cursor: pointer;
+            transition: background 0.4s, border-color 0.4s, color 0.4s;
+        }
+        .font-selector select:focus { border-color: var(--tab-active); }
+
+        .header .ver-badge {
+            font-size: 13px;
+            background: var(--badge-bg);
+            padding: 4px 16px;
+            border-radius: 40px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+            transition: background 0.4s, color 0.4s, border-color 0.4s;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== 主输入区 ===== */
+        .main-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 20px;
+            background: var(--bg-panel);
+            padding: 18px 22px;
+            border-radius: 18px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 25px;
+            align-items: flex-end;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .main-input .group {
+            flex: 1 1 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .main-input .group label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            transition: color 0.4s;
+        }
+        .main-input .group input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-family: 'Orbitron', 'Courier New', monospace;
+            outline: none;
+            width: 100%;
+            text-align: center;
+            transition: background 0.4s, border-color 0.4s, color 0.4s;
+        }
+        .main-input .group input:focus {
+            border-color: var(--tab-active);
+            box-shadow: 0 0 14px rgba(74, 240, 176, 0.12);
+        }
+        .time-split {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .time-split input { flex: 1; min-width: 44px; }
+        .time-split span { color: var(--text-secondary); font-size: 20px; }
+
+        /* ★★★ 时间模式切换 ★★★ */
+        .mode-toggle {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-input);
+            border-radius: 30px;
+            padding: 3px;
+            border: 1px solid var(--border-light);
+        }
+        .mode-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-family);
+            transition: 0.2s;
+        }
+        .mode-toggle button.active {
+            background: var(--btn-bg);
+            color: #fff;
+        }
+        .mode-toggle button:hover:not(.active) { color: var(--text-primary); }
+
+        /* ★★★ AM/PM 切换按钮 ★★★ */
+        .ampm-toggle {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-input);
+            border-radius: 30px;
+            padding: 3px;
+            border: 1px solid var(--border-light);
+            min-width: 80px;
+        }
+        .ampm-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font-family);
+            transition: 0.2s;
+            flex: 1;
+        }
+        .ampm-toggle button.active {
+            background: var(--btn-bg);
+            color: #fff;
+        }
+        .ampm-toggle button:hover:not(.active) { color: var(--text-primary); }
+
+        .main-input .btn {
+            background: var(--btn-bg);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 17px;
+            padding: 10px 32px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            margin-left: auto;
+            height: 48px;
+            align-self: flex-end;
+            box-shadow: 0 0 24px var(--btn-shadow);
+            font-family: var(--font-family);
+        }
+        .main-input .btn:hover { background: var(--btn-hover); transform: scale(1.02); }
+        .main-input .hint { font-size: 11px; color: var(--text-dim); transition: color 0.4s; }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            border-bottom: 2px solid var(--border-light);
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            transition: border-color 0.4s;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-family: var(--font-family);
+            letter-spacing: 0.5px;
+        }
+        .tab-btn:hover { color: var(--text-primary); border-bottom-color: var(--border-color); }
+        .tab-btn.active { color: var(--text-accent); border-bottom-color: var(--tab-active); }
+
+        .tab-content { display: none; animation: fadeUp 0.25s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0.3; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+            transition: border-color 0.4s;
+        }
+        .sub-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-family: var(--font-family);
+        }
+        .sub-tab-btn:hover { color: var(--text-primary); background: var(--bg-item); }
+        .sub-tab-btn.active {
+            color: var(--text-accent);
+            background: var(--filter-active-bg);
+            border: 1px solid var(--filter-active-border);
+        }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+            font-family: var(--font-family);
+            transition: background 0.4s, border-color 0.4s, color 0.4s;
+        }
+        .search-bar input:focus {
+            border-color: var(--tab-active);
+            box-shadow: 0 0 14px rgba(74, 240, 176, 0.08);
+        }
+        .search-bar .count-badge {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: var(--bg-panel);
+            padding: 4px 16px;
+            border-radius: 30px;
+            white-space: nowrap;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .filter-btn {
+            background: var(--bg-item);
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 5px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+            font-family: var(--font-family);
+        }
+        .filter-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+        .filter-btn.active {
+            background: var(--filter-active-bg);
+            border-color: var(--filter-active-border);
+            color: var(--text-accent);
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            padding: 16px 20px;
+            border: 1px solid var(--panel-border);
+            margin-bottom: 18px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .panel-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--border-light);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            transition: color 0.4s, border-color 0.4s;
+        }
+        .panel-title .highlight { color: var(--text-accent); }
+
+        /* ★★★ 现实时间显示 ★★★ */
+        .realtime-display {
+            background: var(--bg-item);
+            border-radius: 14px;
+            padding: 14px 20px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .realtime-display .time-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .realtime-display .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .realtime-display .value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-accent);
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 1px;
+        }
+        .realtime-display .arrow {
+            color: var(--text-dim);
+            font-size: 22px;
+            margin: 0 4px;
+        }
+        .realtime-display .countdown {
+            font-size: 16px;
+            color: var(--text-gold);
+            font-family: 'Orbitron', monospace;
+        }
+        .realtime-display .countdown span {
+            background: var(--bg-input);
+            padding: 2px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .pokemon-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 100%;
+        }
+        .pokemon-item {
+            font-size: 14px;
+            background: var(--bg-item);
+            padding: 5px 14px;
+            border-radius: 24px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 14px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .pokemon-item .name { font-weight: 500; color: var(--text-primary); }
+        .pokemon-item .terrain {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-input);
+            padding: 0 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            transition: color 0.4s, background 0.4s, border-color 0.4s;
+        }
+        .pokemon-item .sub { font-size: 11px; color: var(--text-accent); }
+        .pokemon-item .time-tag {
+            font-size: 11px;
+            color: var(--time-tag-color);
+            background: var(--time-tag-bg);
+            padding: 0 10px;
+            border-radius: 12px;
+            transition: color 0.4s, background 0.4s;
+        }
+        .empty { color: var(--text-dim); font-style: italic; padding: 8px 0; transition: color 0.4s; }
+
+        .boss-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .boss-card {
+            background: var(--bg-item);
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: 0.15s, background 0.4s, border-color 0.4s;
+        }
+        .boss-card:hover { border-color: var(--text-secondary); background: var(--bg-panel); }
+        .boss-card .bname {
+            font-weight: 600;
+            color: var(--boss-gold);
+            font-size: 15px;
+            transition: color 0.4s;
+        }
+        .boss-card .bname .za {
+            color: var(--za-color);
+            font-weight: 400;
+            font-size: 12px;
+            margin-right: 4px;
+            transition: color 0.4s;
+        }
+        .boss-card .bterrain { font-size: 12px; color: var(--text-secondary); transition: color 0.4s; }
+
+        .future-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 6px;
+        }
+        .future-card {
+            background: var(--bg-item);
+            padding: 12px 16px;
+            border-radius: 14px;
+            border-left: 3px solid var(--card-border-left);
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .future-card .round { font-size: 12px; color: var(--text-secondary); transition: color 0.4s; }
+        .future-card .time {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-accent);
+            transition: color 0.4s;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 0.5px;
+        }
+        .future-card .period-tag {
+            font-size: 12px;
+            background: var(--bg-panel);
+            padding: 0 12px;
+            border-radius: 12px;
+            display: inline-block;
+            color: var(--text-secondary);
+            transition: background 0.4s, color 0.4s;
+        }
+        .future-card .count { font-size: 13px; color: var(--text-secondary); transition: color 0.4s; }
+
+        .predict-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 20px;
+            background: var(--bg-item);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 16px;
+            align-items: flex-end;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .predict-input .group {
+            flex: 1 1 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .predict-input .group label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            transition: color 0.4s;
+        }
+        .predict-input .group input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Orbitron', 'Courier New', monospace;
+            outline: none;
+            width: 100%;
+            text-align: center;
+            transition: background 0.4s, border-color 0.4s, color 0.4s;
+        }
+        .predict-input .group input:focus { border-color: var(--tab-active); }
+        .predict-input .btn-sm {
+            background: var(--btn-bg);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 8px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            height: 42px;
+            align-self: flex-end;
+            font-family: var(--font-family);
+        }
+        .predict-input .btn-sm:hover { background: var(--btn-hover); }
+
+        .footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border-light);
+            padding-top: 16px;
+            transition: color 0.4s, border-color 0.4s;
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            .main-input { flex-direction: column; }
+            .main-input .btn { width: 100%; margin-left: 0; }
+            .predict-input { flex-direction: column; }
+            .predict-input .btn-sm { width: 100%; }
+            .tab-btn { padding: 8px 14px; font-size: 13px; }
+            .sub-tab-btn { padding: 4px 12px; font-size: 13px; }
+            .boss-grid { grid-template-columns: 1fr 1fr; }
+            .header h1 { font-size: 20px; }
+            .header h1 .sticker { height: 32px; }
+            .header .ver-badge { font-size: 11px; padding: 2px 12px; }
+            .theme-toggle button { font-size: 11px; padding: 2px 10px; }
+            .font-selector select { font-size: 11px; padding: 2px 8px; }
+            .realtime-display { flex-direction: column; align-items: stretch; gap: 8px; }
+            .realtime-display .time-group { justify-content: center; }
+        }
+        @media (max-width: 420px) {
+            .boss-grid { grid-template-columns: 1fr; }
+            .time-split input { min-width: 36px; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; background: var(--scrollbar-track); transition: background 0.4s; }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 10px; transition: background 0.4s; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                ⚡ 神兽刷新终端
+                <span class="version">V1.0 BY灰の魔女</span>
+                <img src="sticker.png" alt="贴纸" class="sticker">
+            </h1>
+            <div class="right-group">
+                <div class="font-selector">
+                    <label>🔤</label>
+                    <select id="fontSelect">
+                        <option value="'Orbitron','Segoe UI','Microsoft YaHei',sans-serif">科技感 (默认)</option>
+                        <option value="'Segoe UI','Microsoft YaHei',sans-serif">现代 (Segoe)</option>
+                        <option value="'Courier New',monospace">像素风 (Courier)</option>
+                        <option value="'Georgia','KaiTi',serif">复古 (Georgia)</option>
+                        <option value="'Microsoft YaHei','PingFang SC',sans-serif">中文 (雅黑)</option>
+                    </select>
+                </div>
+                <div class="theme-toggle">
+                    <button class="active" data-theme="dark">🌙 暗</button>
+                    <button data-theme="light">☀️ 亮</button>
+                </div>
+                <span class="ver-badge">⚡ v1.0</span>
+            </div>
+        </div>
+
+        <!-- ===== 主输入区 ===== -->
+        <div class="main-input" id="mainInput">
+            <!-- 时间模式切换 -->
+            <div class="group" style="flex: 0 0 auto;">
+                <label>📅 模式</label>
+                <div class="mode-toggle" id="modeToggle">
+                    <button class="active" data-mode="24h">24h</button>
+                    <button data-mode="12h">12h</button>
+                </div>
+            </div>
+
+            <!-- 时间输入 -->
+            <div class="group" style="flex: 1 1 160px;">
+                <label id="timeLabel">🕒 当前游戏时间</label>
+                <div class="time-split">
+                    <input type="number" id="mainHour" placeholder="时" min="0" max="23" value="">
+                    <span>:</span>
+                    <input type="number" id="mainMinute" placeholder="分" min="0" max="59" value="">
+                    <!-- AM/PM 切换 (12h模式显示) -->
+                    <div class="ampm-toggle" id="ampmToggle" style="display:none;">
+                        <button class="active" data-ampm="AM">AM</button>
+                        <button data-ampm="PM">PM</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 秒数输入 -->
+            <div class="group" style="flex: 1 1 140px;">
+                <label>⏳ 距下次刷新 (秒)</label>
+                <input type="number" id="mainSeconds" placeholder="秒数">
+                <span class="hint">1秒 = 游戏内1分钟</span>
+            </div>
+
+            <button class="btn" id="mainBtn">▶ 推 算</button>
+        </div>
+
+        <!-- ===== 标签页导航 ===== -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-pokemon">📅 神兽</button>
+            <button class="tab-btn" data-tab="tab-mega">⚡ Mega</button>
+            <button class="tab-btn" data-tab="tab-boss">👑 ZA Boss</button>
+            <button class="tab-btn" data-tab="tab-predict">⏩ 预测</button>
+        </div>
+
+        <div id="tab-pokemon" class="tab-content active">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" data-sub="high">🔹 高版本</button>
+                <button class="sub-tab-btn" data-sub="low">🔸 低版本</button>
+            </div>
+            <div id="sub-high" class="sub-content active"></div>
+            <div id="sub-low" class="sub-content"></div>
+        </div>
+
+        <div id="tab-mega" class="tab-content"></div>
+        <div id="tab-boss" class="tab-content"></div>
+        <div id="tab-predict" class="tab-content"></div>
+
+        <div class="footer">时段: 黎明 04:30-06:18 · 上午 06:18-12:00 · 下午 12:00-18:00 · 黄昏 18:00-19:48 · 夜晚 19:48-04:30</div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 1. 时段定义
+        // ================================================================
+        function getPeriod(minutes) {
+            let m = ((minutes % 1440) + 1440) % 1440;
+            if (m >= 4*60+30 && m < 6*60+18) return '黎明';
+            if (m >= 6*60+18 && m < 12*60) return '上午';
+            if (m >= 12*60 && m < 18*60) return '下午';
+            if (m >= 18*60 && m < 19*60+48) return '黄昏';
+            if (m >= 19*60+48 || m < 4*60+30) return '夜晚';
+            return '夜晚';
+        }
+
+        function formatMinutes(minutes) {
+            let totalMinutes = ((minutes % 1440) + 1440) % 1440;
+            let h = Math.floor(totalMinutes);
+            let m = Math.round((totalMinutes - h) * 60);
+            if (m === 60) { h = (h + 1) % 24; m = 0; }
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        // ★★★ 12小时制格式化 ★★★
+        function format12h(minutes) {
+            let totalMinutes = ((minutes % 1440) + 1440) % 1440;
+            let h = Math.floor(totalMinutes);
+            let m = Math.round((totalMinutes - h) * 60);
+            if (m === 60) { h = (h + 1) % 24; m = 0; }
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            let h12 = h % 12;
+            if (h12 === 0) h12 = 12;
+            return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+        }
+
+        // ★★★ 现实时间格式化 ★★★
+        function formatRealTime(date) {
+            const h = String(date.getHours()).padStart(2, '0');
+            const m = String(date.getMinutes()).padStart(2, '0');
+            const s = String(date.getSeconds()).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        // ★★★ 倒计时格式化 ★★★
+        function formatCountdown(seconds) {
+            if (seconds < 0) seconds = 0;
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+            if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
+            return `${s}s`;
+        }
+
+        // ★★★ 获取输入时间（分钟）★★★
+        function getInputMinutes(mode, hour, minute, ampm) {
+            let h = hour;
+            if (mode === '12h') {
+                if (ampm === 'PM' && h < 12) h += 12;
+                if (ampm === 'AM' && h === 12) h = 0;
+            }
+            return h * 60 + minute;
+        }
+
+        // ================================================================
+        // 2. 数据
+        // ================================================================
+        const POKEMON_DATA_HIGH = [
+            { name: '梦幻', times: ['上午', '下午'], terrain: '丛林M (Jungle M) — 陆地' },
+            { name: '雷公', times: ['黎明', '黄昏'], terrain: '热带草原群系 (Savanna) — 陆地' },
+            { name: '炎帝', times: ['上午', '下午'], terrain: '山地群系 (Mountains) — 陆地' },
+            { name: '水君', times: ['夜晚'], terrain: '沙滩群系 (Beach) — 陆地' },
+            { name: '固拉多', times: ['上午', '下午'], terrain: '沙漠山丘 (Desert Hills) 晴朗 — 陆地', special: { type: 'weather', desc: '晴朗' } },
+            { name: '盖欧卡', times: ['夜晚'], terrain: '深海 (Deep Ocean) Y≤45 雨天/雷暴 — 水中', special: { type: 'weather', desc: '雨天/雷暴' } },
+            { name: '烈空坐', times: ['黎明', '黄昏', '下午'], terrain: '山地 (Mountains) / 繁茂山地 (Wooded Mountains) — 空中' },
+            { name: '拉帝亚斯', times: ['上午'], terrain: '海洋 (Ocean) — 空中' },
+            { name: '拉帝欧斯', times: ['下午'], terrain: '海洋 (Ocean) — 空中' },
+            { name: '基拉祈', times: ['黎明', '黄昏'], terrain: '沙砾山 (Gravelly Mountains) — 陆地' },
+            { name: '代欧奇希斯', times: ['黎明', '上午'], terrain: '末地高岛 (End Highlands) / 积雪针叶林山地 (Snowy Taiga Mountains) — 陆地' },
+            { name: '雷吉艾斯', times: ['黎明'], terrain: '积雪针叶林 (Snowy Taiga) / 冰刺 (Ice Spikes) / 冻洋 (Frozen Ocean) <50 — 地下' },
+            { name: '雷吉斯奇鲁', times: ['黎明'], terrain: '沙漠 (Desert) / 沙漠丘陵 (Desert Hills) <50 — 地下' },
+            { name: '雷吉洛克', times: ['下午'], terrain: '恶地 (Badlands) / 恶地高原 (Badlands Plateau) <50 — 地下' },
+            { name: '克雷色利亚', times: ['夜晚'], terrain: '白桦森林M (Birch Forest M) 满月 — 陆地', special: { type: 'moon', desc: '满月' } },
+            { name: '达克莱伊', times: ['夜晚'], terrain: '黑森林M (Dark Forest M) 新月 — 陆地', special: { type: 'moon', desc: '新月' } },
+            { name: '谢米', times: ['上午'], terrain: '繁花森林 (Flower Forest) — 陆地' },
+            { name: '席多蓝恩', times: ['黎明', '上午', '下午', '黄昏', '夜晚'], terrain: '下界 (Nether) — 玄武岩三角洲' },
+            { name: '雷吉奇卡斯', times: ['下午', '黄昏'], terrain: '热带地形 (Tropical) <40 — 地下' },
+            { name: '由克西', times: ['下午'], terrain: '黑森林水里 (Dark Forest Water) — 水上' },
+            { name: '艾姆里多', times: ['黎明'], terrain: '白桦林水里 (Birch Forest Water) — 水上' },
+            { name: '亚克诺姆', times: ['黎明'], terrain: '森林水里 (Forest Water) — 水上' },
+            { name: '玛纳霏', times: ['黎明'], terrain: '温水海洋 (Warm Ocean) 晴天 — 水下', special: { type: 'weather', desc: '晴天' } },
+            { name: '莱西拉姆', times: ['上午', '下午'], terrain: '巨型针叶林丘陵 (Giant Taiga Hills) — 陆地' },
+            { name: '捷克罗姆', times: ['夜晚'], terrain: '巨型针叶林丘陵 (Giant Taiga Hills) — 陆地' },
+            { name: '酋雷姆', times: ['下午', '黄昏'], terrain: '冰刺平原 (Ice Plains / Snowy Tundra) — 陆地' },
+            { name: '比克提尼', times: ['上午', '下午'], terrain: '热带草原 (Savanna) 晴朗 — 陆地', special: { type: 'weather', desc: '晴朗' } },
+            { name: '盖诺赛克特', times: ['夜晚'], terrain: '高山 (Mountains / Extreme Hills) — 陆地' },
+            { name: '毕力吉翁', times: ['上午'], terrain: '树林丘陵 (Wooded Hills) — 陆地' },
+            { name: '代拉吉翁', times: ['夜晚'], terrain: '树林丘陵 (Wooded Hills) — 陆地' },
+            { name: '勾帕路翁', times: ['夜晚'], terrain: '树林丘陵 (Wooded Hills) — 陆地' },
+            { name: '凯路迪欧', times: ['上午'], terrain: '河流 (River) / 沙漠湖泊 (Desert Lake) — 陆地' },
+            { name: '龙卷云', times: ['下午'], terrain: '平原 (Plains) 下雨 — 空中', special: { type: 'weather', desc: '下雨' } },
+            { name: '雷电云', times: ['上午'], terrain: '平原 (Plains) 下雨 — 空中', special: { type: 'weather', desc: '下雨' } },
+            { name: '土地云', times: ['上午'], terrain: '恶地 (Badlands) / 恶地变种 — 空中' },
+            { name: '哲尔尼亚斯', times: ['上午', '下午'], terrain: '黑森林 (Dark Forest) — 陆地' },
+            { name: '伊裴尔塔尔', times: ['夜晚'], terrain: '针叶林丘陵 (Taiga Hills) — 空中' },
+            { name: '胡帕', times: ['下午'], terrain: '沙漠 (Desert) / 末地小型岛屿 (End Small Islands) — 陆地/室内' },
+            { name: '波尔凯尼恩', times: ['上午'], terrain: '沙漠湖泊 (Desert Lake) — 水面' },
+            { name: '蒂安希', times: ['黎明'], terrain: '高山 (Mountains) <50 — 地下' },
+            { name: '科斯莫古', times: ['黎明', '黄昏'], terrain: '向日葵平原 (Sunflower Plains) — 陆地' },
+            { name: '卡璞·鸣鸣', times: ['上午'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·蝶蝶', times: ['夜晚'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·哞哞', times: ['上午', '下午'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·鳍鳍', times: ['下午'], terrain: '丛林水面 (Jungle Water) — 水面' },
+            { name: '玛机雅娜', times: ['上午'], terrain: '林地府邸 (Woodland Mansion) — 室内' },
+            { name: '奈克洛兹玛', times: ['夜晚'], terrain: '黑森林 (Dark Forest) — 陆地' },
+            { name: '属性空', times: ['黄昏', '夜晚'], terrain: '丛林边缘 (Jungle Edge) — 陆地' },
+            { name: '捷拉奥拉', times: ['下午'], terrain: '热带高原 (Savanna Plateau) — 陆地' },
+            { name: '玛夏多', times: ['夜晚'], terrain: '地狱 (Nether) — 陆地' },
+            { name: '苍响', times: ['上午', '下午'], terrain: '树林 (Forest / Woods) — 陆地' },
+            { name: '藏玛然特', times: ['夜晚'], terrain: '树林 (Forest / Woods) — 陆地' },
+            { name: '无极汰那', times: ['黎明', '上午'], terrain: '沼泽 (Swamp) / 末地荒岛 (End Barrens) — 陆地' },
+            { name: '萨戮德', times: ['黎明', '上午', '下午', '黄昏', '夜晚'], terrain: '丛林 (Jungle) — 树顶' },
+            { name: '熊徒弟', times: ['上午', '下午'], terrain: '竹林 (Bamboo Jungle) — 陆地' },
+            { name: '雷吉铎拉戈', times: ['上午'], terrain: '地狱堡垒 (Nether Fortress) — 城内' },
+            { name: '雷吉艾勒奇', times: ['下午'], terrain: '末地全地形 (End) — 城内' },
+            { name: '灵幽马', times: ['夜晚'], terrain: '沼泽 (Swamp) — 陆地' },
+            { name: '雪暴马', times: ['上午'], terrain: '冰刺 (Ice Spikes) / 雪地 (Snowy Tundra) — 陆地' },
+            { name: '蕾冠王', times: ['上午'], terrain: '积雪针叶林 (Snowy Taiga) — 陆地' },
+            { name: '眷恋云', times: ['黎明', '黄昏'], terrain: '向日葵平原 (Sunflower Plains) / 繁花森林 (Flower Forest) — 空中' },
+            { name: '古剑豹', times: ['夜晚'], terrain: '雪山 (Snowy Mountains) — 陆地' },
+            { name: '古简蜗', times: ['夜晚'], terrain: '沼泽 (Swamp) — 陆地' },
+            { name: '古玉鱼', times: ['上午', '下午'], terrain: '岩浆池 (Lava Pool) — 岩浆' },
+            { name: '古鼎鹿', times: ['黎明', '上午', '下午', '黄昏', '夜晚'], terrain: '巨型针叶林 (Giant Taiga) — 陆地' },
+            { name: '故勒顿', times: ['上午', '下午'], terrain: '末地中小型岛屿 (End Islands) — 陆地' },
+            { name: '密勒顿', times: ['夜晚'], terrain: '末地中小型岛屿 (End Islands) — 陆地' },
+            { name: '吉雉鸡', times: ['黄昏', '夜晚'], terrain: '蘑菇岛 (Mushroom Island) — 陆地' },
+            { name: '愿增猿', times: ['黄昏', '夜晚'], terrain: '蘑菇岛 (Mushroom Island) — 陆地' },
+            { name: '够赞狗', times: ['黄昏', '夜晚'], terrain: '蘑菇岛 (Mushroom Island) — 陆地' },
+            { name: '厄鬼椪', times: ['下午', '黄昏'], terrain: '蘑菇岛 (Mushroom Island) — 陆地' },
+            { name: '桃歹朗', times: ['上午'], terrain: '沼泽 (Swamp) — 陆地' },
+            { name: '太勒巴戈斯', times: ['上午'], terrain: '森林 (Forest) — 陆地' },
+            { name: '铁斑叶', times: ['上午'], terrain: '树林丘陵 (Wooded Hills) / 末地极巨矿坑 (End Crater) — 陆地' },
+            { name: '铁头壳', times: ['夜晚'], terrain: '树林丘陵 (Wooded Hills) / 末地极巨矿坑 (End Crater) — 陆地' },
+            { name: '铁磐岩', times: ['夜晚'], terrain: '树林丘陵 (Wooded Hills) / 末地极巨矿坑 (End Crater) — 陆地' },
+            { name: '波荡水', times: ['上午', '下午'], terrain: '末地极巨矿坑 (End Crater) — 陆地' },
+            { name: '破空焰', times: ['上午', '下午'], terrain: '山地 (Mountains) / 末地极巨矿坑 (End Crater) — 陆地' },
+            { name: '猛雷鼓', times: ['黎明', '黄昏'], terrain: '热带草原 (Savanna) / 末地极巨矿坑 (End Crater) — 陆地' }
+        ];
+
+        const POKEMON_DATA_LOW = [
+            { name: '梦幻', times: ['上午', '下午'], terrain: '丛林M (Jungle M) — 陆地' },
+            { name: '炎帝', times: ['上午', '下午'], terrain: '山地群系 (Mountainous) — 陆地' },
+            { name: '水君', times: ['夜晚'], terrain: '沙滩群系 (Beaches) — 陆地' },
+            { name: '雷公', times: ['黎明', '黄昏'], terrain: '热带草原群系 (Savannas) — 陆地' },
+            { name: '固拉多', times: ['上午', '下午'], terrain: '晴天的沙漠山丘 (Desert Hills) — 陆地', special: { type: 'weather', desc: '晴朗' } },
+            { name: '盖欧卡', times: ['夜晚'], terrain: '雨天/雷暴的深海 (Deep Ocean) Y≤45 — 水中', special: { type: 'weather', desc: '雨天/雷暴' } },
+            { name: '烈空坐', times: ['黎明', '黄昏'], terrain: '山地群系 (Mountainous) — 空中' },
+            { name: '拉帝亚斯', times: ['上午'], terrain: '海洋 (Ocean) — 空中' },
+            { name: '拉帝欧斯', times: ['下午'], terrain: '海洋 (Ocean) — 空中' },
+            { name: '代欧奇希斯', times: ['上午'], terrain: '末地 (End) / 冷针叶林M (Cold Taiga M) — 陆地' },
+            { name: '基拉祈', times: ['黎明', '黄昏'], terrain: '峭壁+M (Extreme Hills+ M) — 陆地' },
+            { name: '雷吉洛克', times: ['下午'], terrain: '平顶山群系 (Mesas) Y≤50 — 地下' },
+            { name: '雷吉艾斯', times: ['上午'], terrain: '寒冷群系 (Freezing) Y≤50 — 地下' },
+            { name: '雷吉斯奇鲁', times: ['黎明', '黄昏'], terrain: '山地群系 (Mountainous) Y≤50 — 地下' },
+            { name: '由克希', times: ['下午'], terrain: '黑森林 (Roofed Forest) — 水上' },
+            { name: '亚克诺姆', times: ['上午'], terrain: '森林 (Forest) — 水上' },
+            { name: '艾姆利多', times: ['黎明', '黄昏'], terrain: '白桦森林 (Birch Forest) — 水上' },
+            { name: '克雷色利亚', times: ['夜晚'], terrain: '白桦森林M (Birch Forest M) 满月 — 陆地', special: { type: 'moon', desc: '满月' } },
+            { name: '达克莱伊', times: ['夜晚'], terrain: '黑森林M (Roofed Forest M) 新月 — 陆地', special: { type: 'moon', desc: '新月' } },
+            { name: '席多蓝恩', times: ['黎明', '上午', '下午', '黄昏', '夜晚'], terrain: '平顶山群系 (Mesas) 或 下界 (Hell) — 地下/岩浆表面' },
+            { name: '玛娜菲', times: ['上午'], terrain: '晴朗天海洋区域 (Oceanic in Clear Weather) — 水下', special: { type: 'weather', desc: '晴朗' } },
+            { name: '谢米', times: ['上午'], terrain: '繁花森林 (Flower Forest) — 陆地' },
+            { name: '雷吉奇卡斯', times: ['黎明', '黄昏'], terrain: '热带草原群系 (Savannas) Y≤40 — 地下' },
+            { name: '捷克罗姆', times: ['夜晚'], terrain: '巨型针叶林丘陵 (Mega Taiga Hills) — 陆地' },
+            { name: '莱西拉姆', times: ['上午', '下午'], terrain: '巨型针叶林丘陵 (Mega Taiga Hills) — 陆地' },
+            { name: '酋雷姆', times: ['黎明', '黄昏'], terrain: '冰刺平原 (Ice Plains Spikes) — 陆地' },
+            { name: '勾帕路翁', times: ['夜晚'], terrain: '森林山丘/白桦森林山丘 (Forest Hills/Birch Forest Hills) — 陆地' },
+            { name: '代拉基翁', times: ['夜晚'], terrain: '森林山丘/白桦森林山丘 — 陆地' },
+            { name: '毕力吉翁', times: ['上午', '下午'], terrain: '森林山丘/白桦森林山丘 — 陆地' },
+            { name: '凯路迪欧', times: ['上午', '下午'], terrain: '河流 (River) — 陆地' },
+            { name: '雷电云', times: ['上午'], terrain: '平原/向日葵平原 (Plains/Sunflower Plains) 下雨 — 空中', special: { type: 'weather', desc: '下雨' } },
+            { name: '龙卷云', times: ['下午'], terrain: '平原/向日葵平原 下雨 — 空中', special: { type: 'weather', desc: '下雨' } },
+            { name: '土地云', times: ['黎明', '黄昏'], terrain: '平顶山高原F/M/FM (Mesa Plateau F/M/FM) — 空中' },
+            { name: '比克提尼', times: ['上午', '下午'], terrain: '晴天的热带草原群系 (Savannas) — 陆地', special: { type: 'weather', desc: '晴朗' } },
+            { name: '美洛耶塔', times: ['夜晚'], terrain: '花海群系 (Flowery) — 陆地' },
+            { name: '盖诺赛克特', times: ['夜晚'], terrain: '峭壁+ (Extreme Hills+) — 陆地' },
+            { name: '哲尔尼亚斯', times: ['上午', '下午'], terrain: '黑森林 (Roofed Forest) — 陆地' },
+            { name: '伊裴尔塔尔', times: ['夜晚'], terrain: '针叶林M (Taiga M) — 空中' },
+            { name: '胡帕', times: ['下午'], terrain: '末地 (End) 或 沙漠神殿 (Desert Temple) — 陆地/室内' },
+            { name: '波尔凯尼恩', times: ['黎明', '黄昏'], terrain: '沙漠M (Desert M) — 水面' },
+            { name: '蒂安希', times: ['上午'], terrain: '山地群系 (Mountainous) Y≤50 — 地下' },
+            { name: '科斯莫古', times: ['黎明', '黄昏'], terrain: '向日葵平原 (Sunflower Plains) — 陆地' },
+            { name: '奈克洛兹玛', times: ['夜晚'], terrain: '黑森林 (Roofed Forest) — 陆地' },
+            { name: '卡璞·鸣鸣', times: ['上午'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·蝶蝶', times: ['夜晚'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·哞哞', times: ['上午', '下午'], terrain: '丛林 (Jungle) — 陆地' },
+            { name: '卡璞·鳍鳍', times: ['下午'], terrain: '丛林 (Jungle) — 水面' },
+            { name: '属性空', times: ['黎明', '黄昏'], terrain: '丛林边缘 (Jungle Edge) — 陆地' },
+            { name: '玛机雅娜', times: ['上午'], terrain: '林地府邸 (Woodland Mansions) — 室内' },
+            { name: '玛夏多', times: ['夜晚'], terrain: '地狱 (Nether) — 陆地' },
+            { name: '捷拉奥拉', times: ['下午'], terrain: '热带高原M (Savanna Plateau M) — 陆地' },
+            { name: '苍响', times: ['上午', '下午'], terrain: '森林 (Forest) — 陆地' },
+            { name: '藏玛然特', times: ['夜晚'], terrain: '森林 (Forest) — 陆地' },
+            { name: '无极汰那', times: ['黎明', '黄昏'], terrain: '末地 (End) 或 沼泽 (Swamps) — 陆地' },
+            { name: '熊徒弟', times: ['下午'], terrain: '黑森林 (Roofed Forest) — 陆地' },
+            { name: '萨戮德', times: ['夜晚'], terrain: '丛林群系 (Jungles) — 树顶' },
+            { name: '蕾冠王', times: ['上午'], terrain: '寒冷针叶林/山丘/M (Cold Taiga/Cold Taiga Hill/Cold Taiga M) — 陆地' },
+            { name: '雪暴马', times: ['上午', '下午'], terrain: '雪原 (Ice Plains) — 陆地' },
+            { name: '灵幽马', times: ['夜晚'], terrain: '沼泽 (Swampland) — 陆地' },
+            { name: '雷吉艾勒奇', times: ['下午'], terrain: '末地城 (End Cities) — 城内' },
+            { name: '雷吉铎拉戈', times: ['上午', '下午'], terrain: '下界堡垒 (Nether Fortresses) — 城内' },
+            { name: '眷恋云', times: ['上午'], terrain: '雨天的花海地形 (Flowery) 下雨 — 空中', special: { type: 'weather', desc: '下雨' } }
+        ];
+
+        const MEGA_DATA = [
+            { name: '超级暴雪王', times: ['任意'], terrain: '寒冷森林 (Freezing Forests) / 寒冷山地 (Freezing Mountains)' },
+            { name: '超级阿勃梭鲁', times: ['任意'], terrain: '山地群系 (Mountainous) / 末地荒地 (End Barrens) / 紫珀高峰 (Purpur Peaks) / 夜影森林 (Nightshade Forest)' },
+            { name: '超级化石翼龙', times: ['任意'], terrain: '山地群系 (Mountainous)' },
+            { name: '超级波士可多拉', times: ['任意'], terrain: '平顶山 (Mesas)' },
+            { name: '超级胡地', times: ['任意'], terrain: '末地高地 (End Highlands) / 森林群系 (Forests)' },
+            { name: '超级七夕青鸟', times: ['任意'], terrain: '桦木森林 (Birches) / 魔法森林 (Magical)' },
+            { name: '超级电龙', times: ['任意'], terrain: '平原 (Plains) / 积雪的冻原 (Snowy Tundra)' },
+            { name: '超级差不多娃娃', times: ['任意'], terrain: '桦木森林 (Birches)' },
+            { name: '超级诅咒娃娃', times: ['夜晚'], terrain: '平原 (Plains) / 恶地 (Evil)' },
+            { name: '超级大针蜂', times: ['任意'], terrain: '森林群系 (All Forests) / 繁花森林 (Flowery) / 峭壁花园 (Crag Gardens)' },
+            { name: '超级水箭龟', times: ['任意'], terrain: '沙滩群系 (Beach)' },
+            { name: '超级火焰鸡', times: ['任意'], terrain: '热带草原群系 (Savannas)' },
+            { name: '超级喷火驼', times: ['任意'], terrain: '荒山 (Arid) / 恶地 (Badlands)' },
+            { name: '超级喷火龙 X', times: ['任意'], terrain: '山地群系 (Mountainous) / 风蚀恶地 (Eroded Badlands)' },
+            { name: '超级喷火龙 Y', times: ['任意'], terrain: '山地群系 (Mountainous) / 风蚀恶地 (Eroded Badlands)' },
+            { name: '超级蒂安希', times: ['任意'], terrain: '山地群系 (Mountainous)' },
+            { name: '超级艾路雷朵', times: ['任意'], terrain: '桦木森林 (Birches)' },
+            { name: '超级烈咬陆鲨', times: ['任意'], terrain: '荒山 (Arid)' },
+            { name: '超级沙奈朵', times: ['任意'], terrain: '桦木森林 (Birches)' },
+            { name: '超级耿鬼', times: ['夜晚'], terrain: '针叶林 (Taigas) / 黑森林 (Roofed) / 恶地 (Evil)' },
+            { name: '超级冰鬼护', times: ['任意'], terrain: '寒冷群系 (Freezing)' },
+            { name: '超级暴鲤龙', times: ['任意'], terrain: '海洋 (Oceanic) / 湖泊 (Lakes)' },
+            { name: '超级赫拉克罗斯', times: ['任意'], terrain: '针叶林 (Taigas) / 红杉林 (Redwoods)' },
+            { name: '超级黑鲁加', times: ['任意'], terrain: '平顶山 (Mesas) / 荒山 (Arid)' },
+            { name: '超级袋兽', times: ['任意'], terrain: '热带草原群系 (Savannas)' },
+            { name: '超级拉帝亚斯', times: ['白天'], terrain: '海洋 (Oceanic)' },
+            { name: '超级拉帝欧斯', times: ['夜晚'], terrain: '海洋 (Oceanic)' },
+            { name: '超级长耳兔', times: ['任意'], terrain: '寒冷森林 (Freezing Forests)' },
+            { name: '超级路卡利欧', times: ['任意'], terrain: '山地森林 (Mountainous Forests)' },
+            { name: '超级雷电兽', times: ['夜晚'], terrain: '平原 (Plains) / 热带草原群系 (Savannas)' },
+            { name: '超级大嘴娃', times: ['任意'], terrain: '山地群系 (Mountainous) / 寒冷山地 (Freezing Mountains)' },
+            { name: '超级恰雷姆', times: ['任意'], terrain: '山地森林 (Mountainous Forests) / 寒冷山地 (Freezing Mountains)' },
+            { name: '超级巨金怪', times: ['任意'], terrain: '平顶山 (Mesas) / 冰刺平原 (Ice Spikes) / 末地高地 (End Highlands) / 末地荒地 (End Barrens)' },
+            { name: '超级超梦 X', times: ['任意'], terrain: '丛林变种 (Modified Jungle)' },
+            { name: '超级超梦 Y', times: ['任意'], terrain: '丛林变种 (Modified Jungle)' },
+            { name: '超级大比鸟', times: ['白天'], terrain: '森林群系 (Forests) / 平原 (Plains) / 针叶林 (Taigas)' },
+            { name: '超级凯罗斯', times: ['黄昏', '夜晚'], terrain: '丛林群系 (Jungles)' },
+            { name: '超级烈空坐', times: ['任意'], terrain: '山地群系 (Mountainous)' },
+            { name: '超级勾魂眼', times: ['任意'], terrain: 'Y≤60的地下' },
+            { name: '超级暴飞龙', times: ['任意'], terrain: '平顶山 (Mesas)' },
+            { name: '超级蜥蜴王', times: ['任意'], terrain: '丛林群系 (Jungles)' },
+            { name: '超级巨钳螳螂', times: ['黎明', '白天'], terrain: '丛林群系 (Jungles) / 热带草原群系 (Savannas)' },
+            { name: '超级巨牙鲨', times: ['任意'], terrain: '海洋 (Oceanic)' },
+            { name: '超级呆壳兽', times: ['任意'], terrain: '沙滩群系 (Beaches) / 湖泊 (Lakes) / 河流 (River)' },
+            { name: '超级大钢蛇', times: ['白天'], terrain: '山地群系 (Mountainous) / 平顶山 (Mesas)' },
+            { name: '超级巨沼怪', times: ['任意'], terrain: '沼泽群系 (Swamps)' },
+            { name: '超级班基拉斯', times: ['夜晚'], terrain: '山地群系 (Mountainous) / 平顶山 (Mesas)' },
+            { name: '超级妙蛙花', times: ['任意'], terrain: '桦木森林 (Birches) / 森林群系 (Forests) / 峭壁花园 (Crag Gardens)' }
+        ];
+
+        function parseMegaTime(timeStr) {
+            if (timeStr === '任意') return ['黎明', '上午', '下午', '黄昏', '夜晚'];
+            if (timeStr === '白天') return ['上午', '下午'];
+            if (timeStr === '夜晚') return ['夜晚'];
+            if (timeStr === '黎明') return ['黎明'];
+            if (timeStr === '黄昏') return ['黄昏'];
+            if (timeStr === '上午') return ['上午'];
+            if (timeStr === '下午') return ['下午'];
+            return [timeStr];
+        }
+
+        const BOSS_DATA = [
+            { name: '龟足巨铠', terrain: '沙滩群系 (Beaches)' },
+            { name: '水晶灯火灵', terrain: '黑森林 (roofed_forest)' },
+            { name: '布里卡隆', terrain: '桦木森林 (Birches) / 针叶林 (Taigas)' },
+            { name: '皮可西', terrain: '山地群系 (Mountainous)' },
+            { name: '妖火红狐', terrain: '荒山 (Arid)' },
+            { name: '毒藻龙', terrain: '深海 (deep_ocean)' },
+            { name: '快龙', terrain: '深海 (deep_ocean)' },
+            { name: '老翁龙', terrain: '蘑菇岛 (mushroom)' },
+            { name: '麻麻鳗鱼王', terrain: '深海 (deep_ocean)' },
+            { name: '炎武王', terrain: '热带草原群系 (Savannas)' },
+            { name: '龙头地鼠', terrain: '荒山 (Arid)' },
+            { name: '列阵兵', terrain: '桦木森林 (Birches) / 热带草原群系 (Savannas)' },
+            { name: '大力鳄', terrain: '沙滩群系 (Beaches)' },
+            { name: '花叶蒂', terrain: '繁花森林 (Flowery) / 魔法森林 (Magical)' },
+            { name: '雪妖女', terrain: '寒冷群系 (Freezing)' },
+            { name: '甲贺忍蛙', terrain: '沼泽群系 (Swamps)' },
+            { name: '摔角鹰人', terrain: '山地森林 (Mountainous Forests)' },
+            { name: '乌贼王', terrain: '黑森林 (roofed_forest)' },
+            { name: '大竺葵', terrain: '平原 (Plains) / 繁花森林 (Flowery)' },
+            { name: '火炎狮', terrain: '热带草原群系 (Savannas)' },
+            { name: '雷丘', terrain: '森林群系 (All Forests)' },
+            { name: '蜈蚣王', terrain: '丛林群系 (Jungles)' },
+            { name: '头巾混混', terrain: '平顶山 (Mesas)' },
+            { name: '盔甲鸟', terrain: '山地群系 (Mountainous) / 热带草原群系 (Savannas)' },
+            { name: '宝石海星', terrain: '海洋 (Oceanic)' },
+            { name: '大食花', terrain: '森林群系 (Forests) / 丛林群系 (Jungles)' },
+            { name: '基格尔德', terrain: '繁花森林 (Flowery)' }
+        ];
+
+        // ================================================================
+        // 3. 渲染函数
+        // ================================================================
+
+        function renderPokemonList(containerId, data, filterFn, title) {
+            const container = document.getElementById(containerId);
+            const filtered = filterFn(data);
+
+            let html = `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="🔍 搜索名称..." data-list="${containerId}">
+                    <span class="count-badge">共 ${filtered.length} 只</span>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">${title}</div>
+                    <div class="pokemon-list" id="${containerId}-list">
+            `;
+
+            if (filtered.length) {
+                filtered.forEach(p => {
+                    html += `<div class="pokemon-item" data-name="${p.name.toLowerCase()}">
+                                <span class="name">${p.name}</span>
+                                <span class="terrain">${p.terrain}</span>
+                                ${p.special ? `<span class="sub">${p.special.type === 'weather' ? '☀️' : '🌙'} ${p.special.desc}</span>` : ''}
+                            </div>`;
+                });
+            } else {
+                html += `<span class="empty">该时段没有匹配的精灵</span>`;
+            }
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+
+            const searchInput = container.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const kw = this.value.trim().toLowerCase();
+                    const items = container.querySelectorAll('.pokemon-item');
+                    let visible = 0;
+                    items.forEach(el => {
+                        const name = el.dataset.name || '';
+                        const match = name.includes(kw);
+                        el.style.display = match ? 'flex' : 'none';
+                        if (match) visible++;
+                    });
+                    const badge = container.querySelector('.count-badge');
+                    if (badge) badge.textContent = `显示 ${visible} 只`;
+                });
+            }
+        }
+
+        // ★★★ 主渲染函数（支持12h模式 + 现实时间）★★★
+        function renderPokemon(hour, minute, seconds, mode, ampm) {
+            // 获取当前现实时间
+            const now = new Date();
+            const refreshTime = new Date(now.getTime() + seconds * 1000);
+
+            if (isNaN(hour) || isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                const err = `<div class="panel"><div class="panel-title">⚠️ 时间错误</div><div>请填写正确的时间</div></div>`;
+                document.getElementById('sub-high').innerHTML = err;
+                document.getElementById('sub-low').innerHTML = err;
+                return;
+            }
+            if (isNaN(seconds) || seconds <= 0) {
+                const err = `<div class="panel"><div class="panel-title">⚠️ 倒计时无效</div><div>请输入正数秒数</div></div>`;
+                document.getElementById('sub-high').innerHTML = err;
+                document.getElementById('sub-low').innerHTML = err;
+                return;
+            }
+
+            // 计算游戏内时间推进（1秒 = 1游戏分钟）
+            const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
+            const intervalMinutes = seconds;
+            let nextMinutes = (currentMinutes + intervalMinutes) % (24 * 60);
+            const period = getPeriod(nextMinutes);
+
+            // 格式化显示
+            const currentTimeStr = mode === '12h' ? format12h(currentMinutes) : formatMinutes(currentMinutes);
+            const nextTimeStr = mode === '12h' ? format12h(nextMinutes) : formatMinutes(nextMinutes);
+
+            // ★★★ 构建现实时间显示 ★★★
+            const realtimeHtml = `
+                <div class="realtime-display">
+                    <div class="time-group">
+                        <span class="label">🕐 当前现实</span>
+                        <span class="value">${formatRealTime(now)}</span>
+                    </div>
+                    <span class="arrow">➜</span>
+                    <div class="time-group">
+                        <span class="label">🎯 刷新时间</span>
+                        <span class="value" style="color:var(--text-gold);">${formatRealTime(refreshTime)}</span>
+                        <span class="countdown">⏱ <span>${formatCountdown(seconds)}</span></span>
+                    </div>
+                </div>
+            `;
+
+            // 构建普通神兽列表
+            const highFiltered = POKEMON_DATA_HIGH.filter(p => p.times.includes(period));
+            const highTitle =
+                `📅 高版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${highFiltered.length}</span> 只`;
+
+            // 先渲染高版本列表（含现实时间）
+            let html = realtimeHtml;
+            // 用临时容器渲染高版本
+            const tempHigh = document.createElement('div');
+            tempHigh.id = 'temp-high';
+            document.getElementById('sub-high').appendChild(tempHigh);
+            renderPokemonList('sub-high', POKEMON_DATA_HIGH, (data) => data.filter(p => p.times.includes(period)), highTitle);
+            // 重新获取并插入现实时间
+            const highContainer = document.getElementById('sub-high');
+            const highPanel = highContainer.querySelector('.panel');
+            if (highPanel) {
+                // 在panel前面插入现实时间
+                const realDiv = document.createElement('div');
+                realDiv.innerHTML = realtimeHtml;
+                highContainer.insertBefore(realDiv.firstElementChild, highPanel);
+            }
+
+            // 低版本
+            const lowFiltered = POKEMON_DATA_LOW.filter(p => p.times.includes(period));
+            const lowTitle =
+                `📅 低版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${lowFiltered.length}</span> 只`;
+            renderPokemonList('sub-low', POKEMON_DATA_LOW, (data) => data.filter(p => p.times.includes(period)), lowTitle);
+
+            // 在低版本也插入现实时间
+            const lowContainer = document.getElementById('sub-low');
+            const lowPanel = lowContainer.querySelector('.panel');
+            if (lowPanel) {
+                const realDiv2 = document.createElement('div');
+                realDiv2.innerHTML = realtimeHtml;
+                lowContainer.insertBefore(realDiv2.firstElementChild, lowPanel);
+            }
+        }
+
+        // ===== Mega =====
+        function renderMega(selectedPeriod = '全部') {
+            const container = document.getElementById('tab-mega');
+            const periods = ['全部', '任意', '黎明', '上午', '下午', '黄昏', '夜晚'];
+            let filterHtml = `<div class="filter-buttons">`;
+            periods.forEach(p => {
+                const active = p === selectedPeriod ? 'active' : '';
+                filterHtml += `<button class="filter-btn ${active}" data-period="${p}">${p}</button>`;
+            });
+            filterHtml += `</div>`;
+
+            let filteredData;
+            if (selectedPeriod === '全部') {
+                filteredData = MEGA_DATA;
+            } else if (selectedPeriod === '任意') {
+                filteredData = MEGA_DATA.filter(p => p.times[0] === '任意');
+            } else {
+                filteredData = MEGA_DATA.filter(p =>
+                    p.times[0] !== '任意' && parseMegaTime(p.times[0]).includes(selectedPeriod)
+                );
+            }
+
+            let titleText = selectedPeriod === '全部' ? '全部' :
+                (selectedPeriod === '任意' ? '🕒 任意时间' : '时段: ' + selectedPeriod);
+
+            let html = filterHtml;
+            html += `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="🔍 搜索名称..." data-list="tab-mega">
+                    <span class="count-badge">共 ${filteredData.length} 只</span>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">⚡ Mega 进化精灵 — ${titleText}  (${filteredData.length} 只)</div>
+                    <div class="pokemon-list" id="tab-mega-list">
+            `;
+
+            if (filteredData.length) {
+                filteredData.forEach(p => {
+                    html += `<div class="pokemon-item" data-name="${p.name.toLowerCase()}">
+                                <span class="name">${p.name}</span>
+                                <span class="terrain">${p.terrain}</span>
+                                <span class="time-tag">${p.times[0]}</span>
+                            </div>`;
+                });
+            } else {
+                html += `<span class="empty">没有匹配的 Mega 精灵</span>`;
+            }
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+
+            const searchInput = container.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const kw = this.value.trim().toLowerCase();
+                    const items = container.querySelectorAll('.pokemon-item');
+                    let visible = 0;
+                    items.forEach(el => {
+                        const name = el.dataset.name || '';
+                        const match = name.includes(kw);
+                        el.style.display = match ? 'flex' : 'none';
+                        if (match) visible++;
+                    });
+                    const badge = container.querySelector('.count-badge');
+                    if (badge) badge.textContent = `显示 ${visible} 只`;
+                });
+            }
+
+            container.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    renderMega(this.dataset.period);
+                });
+            });
+        }
+
+        // ===== Boss =====
+        function renderBossList(containerId) {
+            const container = document.getElementById(containerId);
+            let html = `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="🔍 搜索 Boss..." data-list="${containerId}">
+                    <span class="count-badge">共 ${BOSS_DATA.length} 只</span>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">👑 ZA Boss 全列表 — <span class="highlight">${BOSS_DATA.length}</span> 只</div>
+                    <div class="boss-grid" id="${containerId}-grid">
+            `;
+
+            BOSS_DATA.forEach(b => {
+                html += `<div class="boss-card" data-name="${b.name.toLowerCase()}">
+                            <div class="bname"><span class="za">[ZA]</span>${b.name}</div>
+                            <div class="bterrain">${b.terrain}</div>
+                        </div>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+
+            const searchInput = container.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const kw = this.value.trim().toLowerCase();
+                    const cards = container.querySelectorAll('.boss-card');
+                    let visible = 0;
+                    cards.forEach(el => {
+                        const name = el.dataset.name || '';
+                        const match = name.includes(kw);
+                        el.style.display = match ? 'flex' : 'none';
+                        if (match) visible++;
+                    });
+                    const badge = container.querySelector('.count-badge');
+                    if (badge) badge.textContent = `显示 ${visible} 只`;
+                });
+            }
+        }
+
+        // ===== 预测（支持12h模式 + 现实时间）=====
+        function renderPredict() {
+            const container = document.getElementById('tab-predict');
+            let html = `
+                <div class="predict-input" id="predictInput">
+                    <div class="group" style="flex:0 0 auto;">
+                        <label>📅 模式</label>
+                        <div class="mode-toggle" id="predModeToggle">
+                            <button class="active" data-mode="24h">24h</button>
+                            <button data-mode="12h">12h</button>
+                        </div>
+                    </div>
+                    <div class="group">
+                        <label>🕒 当前时间</label>
+                        <div class="time-split">
+                            <input type="number" id="predHour" placeholder="时" min="0" max="23">
+                            <span>:</span>
+                            <input type="number" id="predMinute" placeholder="分" min="0" max="59">
+                            <div class="ampm-toggle" id="predAmpmToggle" style="display:none;">
+                                <button class="active" data-ampm="AM">AM</button>
+                                <button data-ampm="PM">PM</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="group">
+                        <label>⏳ 距下次刷新 (秒)</label>
+                        <input type="number" id="predSeconds" placeholder="秒数">
+                    </div>
+                    <div class="group">
+                        <label>🔄 固定间隔 (秒)</label>
+                        <input type="number" id="predInterval" placeholder="留空自动">
+                    </div>
+                    <div class="group">
+                        <label>📊 预测轮数</label>
+                        <input type="number" id="predRounds" placeholder="4" value="4" min="1" max="99">
+                    </div>
+                    <button class="btn-sm" id="predBtn">▶ 预测</button>
+                </div>
+                <div id="predictResult"></div>
+            `;
+            container.innerHTML = html;
+
+            // 预测页面的模式切换
+            document.querySelectorAll('#predModeToggle button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#predModeToggle button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const mode = this.dataset.mode;
+                    const ampmToggle = document.getElementById('predAmpmToggle');
+                    const hourInput = document.getElementById('predHour');
+                    if (mode === '12h') {
+                        ampmToggle.style.display = 'flex';
+                        hourInput.placeholder = '时(1-12)';
+                        hourInput.min = 1;
+                        hourInput.max = 12;
+                    } else {
+                        ampmToggle.style.display = 'none';
+                        hourInput.placeholder = '时';
+                        hourInput.min = 0;
+                        hourInput.max = 23;
+                    }
+                });
+            });
+
+            // 预测AM/PM切换
+            document.querySelectorAll('#predAmpmToggle button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#predAmpmToggle button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            document.getElementById('predBtn').addEventListener('click', function() {
+                // 获取预测页面的模式
+                const modeBtn = document.querySelector('#predModeToggle .active');
+                const mode = modeBtn ? modeBtn.dataset.mode : '24h';
+                const ampmBtn = document.querySelector('#predAmpmToggle .active');
+                const ampm = ampmBtn ? ampmBtn.dataset.ampm : 'AM';
+
+                const hour = parseInt(document.getElementById('predHour').value, 10);
+                const minute = parseInt(document.getElementById('predMinute').value, 10);
+                const sec = parseInt(document.getElementById('predSeconds').value.trim(), 10);
+                const interval = parseInt(document.getElementById('predInterval').value.trim(), 10);
+                let rounds = parseInt(document.getElementById('predRounds').value.trim(), 10);
+
+                if (isNaN(rounds) || rounds < 1) rounds = 4;
+                if (rounds > 99) rounds = 99;
+
+                if (isNaN(hour) || isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                    document.getElementById('predictResult').innerHTML =
+                        `<div class="panel"><div class="panel-title">⚠️ 时间错误</div><div>请填写正确的时间</div></div>`;
+                    return;
+                }
+                if (isNaN(sec) || sec <= 0) {
+                    document.getElementById('predictResult').innerHTML =
+                        `<div class="panel"><div class="panel-title">⚠️ 倒计时无效</div><div>请输入正数秒数</div></div>`;
+                    return;
+                }
+
+                // 现实时间
+                const now = new Date();
+                const refreshTime = new Date(now.getTime() + sec * 1000);
+
+                const currentMinutes = getInputMinutes(mode, hour, minute, ampm);
+                let intervalMin = interval ? interval : sec;
+                if (isNaN(intervalMin) || intervalMin <= 0) intervalMin = sec;
+
+                let resultHtml = `
+                    <div class="realtime-display">
+                        <div class="time-group">
+                            <span class="label">🕐 当前现实</span>
+                            <span class="value">${formatRealTime(now)}</span>
+                        </div>
+                        <span class="arrow">➜</span>
+                        <div class="time-group">
+                            <span class="label">🎯 刷新时间</span>
+                            <span class="value" style="color:var(--text-gold);">${formatRealTime(refreshTime)}</span>
+                            <span class="countdown">⏱ <span>${formatCountdown(sec)}</span></span>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">⏩ 未来 ${rounds} 轮 (间隔 ${Math.round(intervalMin)} 游戏分钟)</div>
+                        <div class="future-grid">
+                `;
+                for (let i = 1; i <= rounds; i++) {
+                    const fMin = (currentMinutes + intervalMin * i) % (24 * 60);
+                    const fPeriod = getPeriod(fMin);
+                    const count = POKEMON_DATA_HIGH.filter(p => p.times.includes(fPeriod)).length;
+                    const timeStr = mode === '12h' ? format12h(fMin) : formatMinutes(fMin);
+                    resultHtml += `<div class="future-card">
+                                <div class="round">第 ${i} 轮</div>
+                                <div class="time">${timeStr}</div>
+                                <div><span class="period-tag">${fPeriod}</span></div>
+                                <div class="count">可刷 ${count} 只普通神兽</div>
+                            </div>`;
+                }
+                resultHtml += `</div></div>`;
+                document.getElementById('predictResult').innerHTML = resultHtml;
+            });
+
+            document.querySelectorAll('#predictInput input').forEach(inp => {
+                inp.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') document.getElementById('predBtn').click();
+                });
+            });
+        }
+
+        // ================================================================
+        // 4. 主题切换 + 字体切换
+        // ================================================================
+
+        function initTheme() {
+            const themeBtns = document.querySelectorAll('.theme-toggle button');
+            const savedTheme = localStorage.getItem('pokedex-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === savedTheme);
+            });
+
+            themeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const theme = this.dataset.theme;
+                    document.documentElement.setAttribute('data-theme', theme);
+                    localStorage.setItem('pokedex-theme', theme);
+                    themeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function initFontSelector() {
+            const select = document.getElementById('fontSelect');
+            const savedFont = localStorage.getItem('pokedex-font') || select.value;
+            select.value = savedFont;
+            document.documentElement.style.setProperty('--font-family', savedFont);
+
+            select.addEventListener('change', function() {
+                const font = this.value;
+                document.documentElement.style.setProperty('--font-family', font);
+                localStorage.setItem('pokedex-font', font);
+            });
+        }
+
+        // ================================================================
+        // 5. UI 绑定 & 初始化
+        // ================================================================
+
+        // ★★★ 主页面模式切换 ★★★
+        document.querySelectorAll('#modeToggle button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#modeToggle button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const mode = this.dataset.mode;
+                const ampmToggle = document.getElementById('ampmToggle');
+                const hourInput = document.getElementById('mainHour');
+                const timeLabel = document.getElementById('timeLabel');
+                if (mode === '12h') {
+                    ampmToggle.style.display = 'flex';
+                    hourInput.placeholder = '时(1-12)';
+                    hourInput.min = 1;
+                    hourInput.max = 12;
+                    timeLabel.textContent = '🕒 当前游戏时间 (12h)';
+                } else {
+                    ampmToggle.style.display = 'none';
+                    hourInput.placeholder = '时';
+                    hourInput.min = 0;
+                    hourInput.max = 23;
+                    timeLabel.textContent = '🕒 当前游戏时间';
+                }
+            });
+        });
+
+        // ★★★ 主页面 AM/PM 切换 ★★★
+        document.querySelectorAll('#ampmToggle button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#ampmToggle button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('sub-' + this.dataset.sub).classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                const target = document.getElementById(this.dataset.tab);
+                target.classList.add('active');
+
+                if (this.dataset.tab === 'tab-boss') {
+                    renderBossList('tab-boss');
+                } else if (this.dataset.tab === 'tab-predict') {
+                    renderPredict();
+                } else if (this.dataset.tab === 'tab-mega') {
+                    if (!target.querySelector('.filter-btn')) {
+                        renderMega('全部');
+                    }
+                }
+            });
+        });
+
+        // ★★★ 主按钮（获取模式 + AM/PM）★★★
+        document.getElementById('mainBtn').addEventListener('click', function() {
+            const modeBtn = document.querySelector('#modeToggle .active');
+            const mode = modeBtn ? modeBtn.dataset.mode : '24h';
+            const ampmBtn = document.querySelector('#ampmToggle .active');
+            const ampm = ampmBtn ? ampmBtn.dataset.ampm : 'AM';
+
+            const hour = parseInt(document.getElementById('mainHour').value, 10);
+            const minute = parseInt(document.getElementById('mainMinute').value, 10);
+            const sec = parseInt(document.getElementById('mainSeconds').value.trim(), 10);
+
+            if (isNaN(hour) || isNaN(minute) || isNaN(sec)) {
+                alert('请完整填写当前时间（时、分）和下次刷新秒数');
+                return;
+            }
+            renderPokemon(hour, minute, sec, mode, ampm);
+        });
+
+        document.querySelectorAll('#mainInput input').forEach(inp => {
+            inp.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') document.getElementById('mainBtn').click();
+            });
+        });
+
+        // 初始化占位
+        document.getElementById('sub-high').innerHTML =
+            `<div class="panel"><div class="panel-title">📌 高版本数据</div><div style="color:var(--text-dim);">请填写上方时间并点击「推算」</div></div>`;
+        document.getElementById('sub-low').innerHTML =
+            `<div class="panel"><div class="panel-title">📌 低版本数据</div><div style="color:var(--text-dim);">请填写上方时间并点击「推算」</div></div>`;
+        document.getElementById('tab-mega').innerHTML =
+            `<div class="panel"><div class="panel-title">⚡ Mega 进化精灵</div><div style="color:var(--text-dim);">点击「Mega」标签页自动加载</div></div>`;
+        document.getElementById('tab-boss').innerHTML =
+            `<div class="panel"><div class="panel-title">👑 ZA Boss</div><div style="color:var(--text-dim);">点击「Boss」标签页自动加载</div></div>`;
+        document.getElementById('tab-predict').innerHTML =
+            `<div class="panel"><div class="panel-title">⏩ 预测</div><div style="color:var(--text-dim);">点击「预测」标签页自动加载</div></div>`;
+
+        initTheme();
+        initFontSelector();
+
+        console.log('✅ 神兽刷新终端 V1.0 BY灰の魔女 已加载（12h模式 + 现实时间）');
+        console.log('🕒 支持 24h / 12h(AM/PM) 两种时间模式');
+        console.log('⏰ 推算后自动显示现实刷新时间');
+        console.log('🔤 支持 5 种字体切换');
+        console.log('🌓 支持 暗色/亮色 双主题');
+    </script>
+</body>
+</html>
