@@ -95,7 +95,6 @@
             transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
         }
 
-        /* ===== 标题（手机适配） ===== */
         .header {
             display: flex;
             align-items: center;
@@ -201,7 +200,6 @@
         }
         .font-selector select:focus { border-color: var(--tab-active); }
 
-        /* ===== 主输入区（手机适配） ===== */
         .main-input {
             display: flex;
             flex-wrap: wrap;
@@ -282,7 +280,6 @@
         }
         .mode-toggle button:hover:not(.active) { color: var(--text-primary); }
 
-        /* ★★★ AM/PM 切换（优化小屏） ★★★ */
         .ampm-toggle {
             display: flex;
             gap: 3px;
@@ -310,7 +307,6 @@
         }
         .ampm-toggle button:hover:not(.active) { color: var(--text-primary); }
 
-        /* ★★★ 24h 模式下显示的 AM/PM 识别标签 ★★★ */
         .ampm-hint {
             font-size: clamp(10px, 1.6vw, 12px);
             color: var(--text-accent);
@@ -350,7 +346,6 @@
             transition: color 0.4s;
         }
 
-        /* ===== 标签页 ===== */
         .tabs {
             display: flex;
             gap: 2px;
@@ -494,7 +489,6 @@
         }
         .panel-title .highlight { color: var(--text-accent); }
 
-        /* ★★★ 现实/游戏时间显示 ★★★ */
         .realtime-display {
             background: var(--bg-item);
             border-radius: 14px;
@@ -753,7 +747,6 @@
 </head>
 <body>
     <div class="container">
-        <!-- ===== 标题 ===== -->
         <div class="header">
             <h1>
                 ⚡ 神兽刷新终端
@@ -779,7 +772,6 @@
             </div>
         </div>
 
-        <!-- ===== 主输入区 ===== -->
         <div class="main-input" id="mainInput">
             <div class="group" style="flex: 0 0 auto;">
                 <label>📅 模式</label>
@@ -799,7 +791,6 @@
                         <button class="active" data-ampm="AM">AM</button>
                         <button data-ampm="PM">PM</button>
                     </div>
-                    <!-- ★★★ 24h模式自动识别AM/PM后缀 ★★★ -->
                     <span class="ampm-hint" id="ampmHint">PM</span>
                 </div>
             </div>
@@ -813,7 +804,6 @@
             <button class="btn" id="mainBtn">▶ 推 算</button>
         </div>
 
-        <!-- ===== 标签页 ===== -->
         <div class="tabs">
             <button class="tab-btn active" data-tab="tab-pokemon">📅 神兽</button>
             <button class="tab-btn" data-tab="tab-mega">⚡ Mega</button>
@@ -851,18 +841,20 @@
             return '夜晚';
         }
 
+        // ★★★ 修正：正确计算小时和分钟 ★★★
         function formatMinutes(minutes) {
             let totalMinutes = ((minutes % 1440) + 1440) % 1440;
-            let h = Math.floor(totalMinutes);
-            let m = Math.round((totalMinutes - h) * 60);
+            let h = Math.floor(totalMinutes / 60);
+            let m = Math.round(totalMinutes % 60);
             if (m === 60) { h = (h + 1) % 24; m = 0; }
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         }
 
+        // ★★★ 修正：12小时制也正确 ★★★
         function format12h(minutes) {
             let totalMinutes = ((minutes % 1440) + 1440) % 1440;
-            let h = Math.floor(totalMinutes);
-            let m = Math.round((totalMinutes - h) * 60);
+            let h = Math.floor(totalMinutes / 60);
+            let m = Math.round(totalMinutes % 60);
             if (m === 60) { h = (h + 1) % 24; m = 0; }
             let ampm = h >= 12 ? 'PM' : 'AM';
             let h12 = h % 12;
@@ -870,19 +862,13 @@
             return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
         }
 
-        // ★★★ 获取 AM/PM（用于24h自动识别）★★★
-        function getAmPm(hour) {
-            if (hour >= 12) return 'PM';
-            return 'AM';
-        }
-
+        function getAmPm(hour) { return hour >= 12 ? 'PM' : 'AM'; }
         function formatRealTime(date) {
             const h = String(date.getHours()).padStart(2, '0');
             const m = String(date.getMinutes()).padStart(2, '0');
             const s = String(date.getSeconds()).padStart(2, '0');
             return `${h}:${m}:${s}`;
         }
-
         function formatCountdown(seconds) {
             if (seconds < 0) seconds = 0;
             const h = Math.floor(seconds / 3600);
@@ -892,7 +878,6 @@
             if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
             return `${s}s`;
         }
-
         function getInputMinutes(mode, hour, minute, ampm) {
             let h = hour;
             if (mode === '12h') {
@@ -1148,20 +1133,17 @@
         // 3. 渲染函数
         // ================================================================
 
-        function renderPokemonList(containerId, data, filterFn, title) {
-            const container = document.getElementById(containerId);
+        function renderPokemonList(data, filterFn, title) {
             const filtered = filterFn(data);
-
             let html = `
                 <div class="search-bar">
-                    <input type="text" class="search-input" placeholder="🔍 搜索名称..." data-list="${containerId}">
+                    <input type="text" class="search-input" placeholder="🔍 搜索名称..." data-list="temp">
                     <span class="count-badge">共 ${filtered.length} 只</span>
                 </div>
                 <div class="panel">
                     <div class="panel-title">${title}</div>
-                    <div class="pokemon-list" id="${containerId}-list">
+                    <div class="pokemon-list">
             `;
-
             if (filtered.length) {
                 filtered.forEach(p => {
                     html += `<div class="pokemon-item" data-name="${p.name.toLowerCase()}">
@@ -1173,29 +1155,10 @@
             } else {
                 html += `<span class="empty">该时段没有匹配的精灵</span>`;
             }
-
             html += `</div></div>`;
-            container.innerHTML = html;
-
-            const searchInput = container.querySelector('.search-input');
-            if (searchInput) {
-                searchInput.addEventListener('input', function() {
-                    const kw = this.value.trim().toLowerCase();
-                    const items = container.querySelectorAll('.pokemon-item');
-                    let visible = 0;
-                    items.forEach(el => {
-                        const name = el.dataset.name || '';
-                        const match = name.includes(kw);
-                        el.style.display = match ? 'flex' : 'none';
-                        if (match) visible++;
-                    });
-                    const badge = container.querySelector('.count-badge');
-                    if (badge) badge.textContent = `显示 ${visible} 只`;
-                });
-            }
+            return html;
         }
 
-        // ★★★ 主渲染（含24h自动识别、显示游戏内时间） ★★★
         function renderPokemon(hour, minute, seconds, mode, ampm) {
             const now = new Date();
             const refreshTime = new Date(now.getTime() + seconds * 1000);
@@ -1220,10 +1183,7 @@
 
             const currentTimeStr = mode === '12h' ? format12h(currentMinutes) : formatMinutes(currentMinutes);
             const nextTimeStr = mode === '12h' ? format12h(nextMinutes) : formatMinutes(nextMinutes);
-
-            // ★★★ 24h模式下自动识别AM/PM显示 ★★★
             const ampmLabel = mode === '24h' ? getAmPm(hour) : ampm;
-            // 获取游戏内刷新时间（游戏内时间点）
             const gameRefreshTime = nextTimeStr;
 
             const realtimeHtml = `
@@ -1244,30 +1204,35 @@
                 </div>
             `;
 
-            // 高版本
             const highFiltered = POKEMON_DATA_HIGH.filter(p => p.times.includes(period));
-            const highTitle =
-                `📅 高版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${highFiltered.length}</span> 只`;
-            const highContainer = document.getElementById('sub-high');
-            highContainer.innerHTML = '';
-            const realDiv = document.createElement('div');
-            realDiv.innerHTML = realtimeHtml;
-            highContainer.appendChild(realDiv.firstElementChild);
-            renderPokemonList('sub-high', POKEMON_DATA_HIGH, (data) => data.filter(p => p.times.includes(period)), highTitle);
+            const highTitle = `📅 高版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${highFiltered.length}</span> 只`;
+            const highHtml = realtimeHtml + renderPokemonList(POKEMON_DATA_HIGH, (data) => data.filter(p => p.times.includes(period)), highTitle);
+            document.getElementById('sub-high').innerHTML = highHtml;
 
-            // 低版本
             const lowFiltered = POKEMON_DATA_LOW.filter(p => p.times.includes(period));
-            const lowTitle =
-                `📅 低版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${lowFiltered.length}</span> 只`;
-            const lowContainer = document.getElementById('sub-low');
-            lowContainer.innerHTML = '';
-            const realDiv2 = document.createElement('div');
-            realDiv2.innerHTML = realtimeHtml;
-            lowContainer.appendChild(realDiv2.firstElementChild);
-            renderPokemonList('sub-low', POKEMON_DATA_LOW, (data) => data.filter(p => p.times.includes(period)), lowTitle);
+            const lowTitle = `📅 低版本 — 时段: <span style="color:var(--text-accent);">${period}</span> (${nextTimeStr})  — 共 <span class="highlight">${lowFiltered.length}</span> 只`;
+            const lowHtml = realtimeHtml + renderPokemonList(POKEMON_DATA_LOW, (data) => data.filter(p => p.times.includes(period)), lowTitle);
+            document.getElementById('sub-low').innerHTML = lowHtml;
+
+            document.querySelectorAll('#sub-high .search-input, #sub-low .search-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const container = this.closest('.sub-content');
+                    if (!container) return;
+                    const kw = this.value.trim().toLowerCase();
+                    const items = container.querySelectorAll('.pokemon-item');
+                    let visible = 0;
+                    items.forEach(el => {
+                        const name = el.dataset.name || '';
+                        const match = name.includes(kw);
+                        el.style.display = match ? 'flex' : 'none';
+                        if (match) visible++;
+                    });
+                    const badge = container.querySelector('.count-badge');
+                    if (badge) badge.textContent = `显示 ${visible} 只`;
+                });
+            });
         }
 
-        // ===== Mega =====
         function renderMega(selectedPeriod = '全部') {
             const container = document.getElementById('tab-mega');
             const periods = ['全部', '任意', '黎明', '上午', '下午', '黄昏', '夜晚'];
@@ -1342,7 +1307,6 @@
             });
         }
 
-        // ===== Boss =====
         function renderBossList(containerId) {
             const container = document.getElementById(containerId);
             let html = `
@@ -1383,7 +1347,6 @@
             }
         }
 
-        // ===== 预测（支持12h模式 + 现实时间 + 游戏内时间） =====
         function renderPredict() {
             const container = document.getElementById('tab-predict');
             let html = `
@@ -1426,7 +1389,6 @@
             `;
             container.innerHTML = html;
 
-            // 预测页面的模式切换
             document.querySelectorAll('#predModeToggle button').forEach(btn => {
                 btn.addEventListener('click', function() {
                     document.querySelectorAll('#predModeToggle button').forEach(b => b.classList.remove('active'));
@@ -1452,7 +1414,6 @@
                 });
             });
 
-            // 预测AM/PM切换
             document.querySelectorAll('#predAmpmToggle button').forEach(btn => {
                 btn.addEventListener('click', function() {
                     document.querySelectorAll('#predAmpmToggle button').forEach(b => b.classList.remove('active'));
@@ -1460,10 +1421,6 @@
                 });
             });
 
-            // ★★★ 预测页24h自动识别AM/PM ★★★
-            document.getElementById('predHour').addEventListener('input', function() {
-                updatePredAmpmHint();
-            });
             function updatePredAmpmHint() {
                 const hour = parseInt(document.getElementById('predHour').value, 10);
                 const hint = document.getElementById('predAmpmHint');
@@ -1474,6 +1431,7 @@
                     hint.style.display = 'none';
                 }
             }
+            document.getElementById('predHour').addEventListener('input', updatePredAmpmHint);
 
             document.getElementById('predBtn').addEventListener('click', function() {
                 const modeBtn = document.querySelector('#predModeToggle .active');
@@ -1584,7 +1542,6 @@
             });
         }
 
-        // ★★★ 主页面24h自动识别AM/PM ★★★
         function updateMainAmpmHint() {
             const hour = parseInt(document.getElementById('mainHour').value, 10);
             const hint = document.getElementById('ampmHint');
@@ -1601,7 +1558,6 @@
         // 5. UI 绑定 & 初始化
         // ================================================================
 
-        // 主页面模式切换
         document.querySelectorAll('#modeToggle button').forEach(btn => {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('#modeToggle button').forEach(b => b.classList.remove('active'));
@@ -1688,7 +1644,6 @@
             });
         });
 
-        // 初始化占位
         document.getElementById('sub-high').innerHTML =
             `<div class="panel"><div class="panel-title">📌 高版本数据</div><div style="color:var(--text-dim);">请填写上方时间并点击「推算」</div></div>`;
         document.getElementById('sub-low').innerHTML =
@@ -1702,14 +1657,9 @@
 
         initTheme();
         initFontSelector();
-
-        // 初始加载时识别一次24h的AM/PM
         setTimeout(updateMainAmpmHint, 100);
 
-        console.log('✅ 神兽刷新终端 V1.0 已加载（手机优化 + 24h自动识别AM/PM + 游戏内时间）');
-        console.log('📱 手机端自适应排版');
-        console.log('🕒 24h模式自动识别AM/PM后缀');
-        console.log('🎮 显示刷新时的游戏内时间');
+        console.log('✅ 神兽刷新终端 V1.0 已加载（游戏内时间24小时制修复版）');
     </script>
 </body>
 </html>
